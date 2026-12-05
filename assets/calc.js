@@ -373,6 +373,77 @@
       adicionalHora: r2(hora * pct), total: r2(hora * pct * horas), valorHorasComAdicional: r2(hora * (1 + pct) * horas) };
   }
 
+  /* DSR sobre horas extras (Lei 605/1949, Súmula 172 TST). */
+  function dsrHorasExtras(salario, jornadaMensal, quantidade, adicional, diasUteis, domingosFeriados) {
+    var s = num(salario), j = num(jornadaMensal) || 220, q = num(quantidade), a = num(adicional);
+    var du = Math.floor(num(diasUteis)), df = Math.floor(num(domingosFeriados));
+    var he = s / j * (1 + a) * q;
+    var dsr = du > 0 ? he / du * df : 0;
+    return { valorHora: r2(s / j), valorHoraExtra: r2(s / j * (1 + a)), horasExtras: r2(he), dsr: r2(dsr),
+      total: r2(he + dsr), diasUteis: du, domingosFeriados: df };
+  }
+
+  /* Salário-família 2026 (Portaria Interministerial MPS/MF nº 13/2026, art. 4º). */
+  var SF_2026 = { cota: 67.54, limite: 1980.38 };
+  function salarioFamilia(remuneracao, filhos) {
+    var rem = num(remuneracao), f = Math.max(0, Math.floor(num(filhos)));
+    var direito = rem > 0 && rem <= SF_2026.limite;
+    return { direito: direito, filhos: f, cota: direito ? SF_2026.cota : 0, total: direito ? r2(SF_2026.cota * f) : 0 };
+  }
+
+  /* PLR: tabela exclusiva da Receita Federal vigente desde maio/2025. */
+  var PLR_TABELA = [
+    { ate: 8214.40, aliquota: 0, deduzir: 0 },
+    { ate: 9922.28, aliquota: 0.075, deduzir: 616.08 },
+    { ate: 13167.00, aliquota: 0.15, deduzir: 1360.25 },
+    { ate: 16380.38, aliquota: 0.225, deduzir: 2347.78 },
+    { ate: Infinity, aliquota: 0.275, deduzir: 3166.80 }
+  ];
+  function impostoPLR(base) {
+    var b = num(base);
+    for (var i = 0; i < PLR_TABELA.length; i++) {
+      if (b <= PLR_TABELA[i].ate) return { faixa: PLR_TABELA[i], imposto: r2(Math.max(0, b * PLR_TABELA[i].aliquota - PLR_TABELA[i].deduzir)) };
+    }
+  }
+  function plr(valor, opts) {
+    opts = opts || {};
+    var v = num(valor), ant = num(opts.anterior), irAnt = num(opts.irAnterior);
+    var irEstimado = false;
+    if (ant > 0 && !irAnt) { irAnt = impostoPLR(ant).imposto; irEstimado = true; }
+    var t = impostoPLR(v + ant);
+    var ir = r2(Math.max(0, t.imposto - irAnt));
+    return { valor: v, anterior: ant, baseAnual: r2(v + ant), aliquota: t.faixa.aliquota, deduzir: t.faixa.deduzir,
+      impostoAnual: t.imposto, irAnterior: irAnt, irEstimado: irEstimado, ir: ir, liquido: r2(v - ir) };
+  }
+
+  /* INSS de autônomo (contribuinte individual) e MEI em 2026. */
+  var SALARIO_MINIMO_2026 = 1621.00;
+  var DAS_MEI_EXTRA = { comercio: 1, servicos: 5, ambos: 6 };
+  function inssAutonomo(tipo, valor, atividade) {
+    var v = num(valor), sm = SALARIO_MINIMO_2026, teto = TETO_INSS;
+    var base, aliquota, contribuicao, extra = 0, ajuste = "";
+    if (tipo === "simplificado") { base = sm; aliquota = 0.11; }
+    else if (tipo === "mei") { base = sm; aliquota = 0.05; extra = DAS_MEI_EXTRA[atividade] != null ? DAS_MEI_EXTRA[atividade] : 1; }
+    else if (tipo === "prestador") { base = Math.min(v, teto); aliquota = 0.11; if (v > teto) ajuste = "teto"; }
+    else { base = Math.min(Math.max(v, sm), teto); aliquota = 0.20; if (v > 0 && v < sm) ajuste = "minimo"; else if (v > teto) ajuste = "teto"; }
+    if (tipo === "prestador" && v > 0 && v < sm) ajuste = "complementar";
+    contribuicao = r2(base * aliquota);
+    return { tipo: tipo || "individual", base: r2(base), aliquota: aliquota, contribuicao: contribuicao, extra: extra,
+      guia: r2(contribuicao + extra), ajuste: ajuste };
+  }
+
+  /* Hora extra noturna: adicional noturno integra a base da HE (OJ 97 SDI-1 TST). */
+  function horaExtraNoturna(salario, jornadaMensal, horasRelogio, adicionalHE, tipo) {
+    var s = num(salario), j = num(jornadaMensal) || 220, h = num(horasRelogio), a = num(adicionalHE);
+    var rural = tipo === "rural";
+    var pn = rural ? 0.25 : 0.20;
+    var horas = rural ? h : h * 60 / 52.5;
+    var hora = s / j;
+    var valor = hora * (1 + pn) * (1 + a);
+    return { valorHora: r2(hora), adicionalNoturno: pn, adicionalHE: a, horasRelogio: h, horasConsideradas: Math.round(horas * 100) / 100,
+      valorHoraNoturna: r2(hora * (1 + pn)), valorHoraExtraNoturna: r2(valor), total: r2(valor * horas) };
+  }
+
   return {
     INSS_2026: INSS_2026, TETO_INSS: TETO_INSS, IRRF_2026: IRRF_2026,
     DEDUCAO_DEPENDENTE: DEDUCAO_DEPENDENTE, DESCONTO_SIMPLIFICADO: DESCONTO_SIMPLIFICADO,
@@ -380,6 +451,9 @@
     salarioLiquido: salarioLiquido, ganhoIsencao: ganhoIsencao, horasExtras: horasExtras,
     data: data, diasAviso: diasAviso, avos13: avos13, avosFerias: avosFerias, anosCompletos: anosCompletos,
     rescisao: rescisao, ferias: ferias, decimoTerceiro: decimoTerceiro, fgts: fgts,
-    SD_2026: SD_2026, parcelasSeguro: parcelasSeguro, seguroDesemprego: seguroDesemprego, adicionalNoturno: adicionalNoturno
+    SD_2026: SD_2026, parcelasSeguro: parcelasSeguro, seguroDesemprego: seguroDesemprego, adicionalNoturno: adicionalNoturno,
+    dsrHorasExtras: dsrHorasExtras, SF_2026: SF_2026, salarioFamilia: salarioFamilia,
+    PLR_TABELA: PLR_TABELA, impostoPLR: impostoPLR, plr: plr, SALARIO_MINIMO_2026: SALARIO_MINIMO_2026,
+    inssAutonomo: inssAutonomo, horaExtraNoturna: horaExtraNoturna
   };
 });

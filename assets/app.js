@@ -202,6 +202,86 @@
       });
     },
 
+    dsr: function () {
+      ligar(["bruto", "jornada", "qtd", "adicional", "uteis", "domingos"], function () {
+        var r = CalcCLT.dsrHorasExtras(lerNumero($("bruto").value), lerNumero($("jornada").value), lerNumero($("qtd").value),
+          parseFloat($("adicional").value), lerNumero($("uteis").value), lerNumero($("domingos").value));
+        $("verbas").innerHTML =
+          linha("Valor da hora extra", "Hora normal de " + brl(r.valorHora) + " + adicional", r.valorHoraExtra, "prov") +
+          linha("Horas extras do mês", "", r.horasExtras, "prov") +
+          linha("DSR sobre as horas extras", r.diasUteis > 0 ? "Horas extras ÷ " + r.diasUteis + " dias úteis × " + r.domingosFeriados + " domingos e feriados" : "Informe os dias úteis do mês", r.dsr, "prov");
+        $("t-prov").textContent = brl(r.horasExtras);
+        $("t-desc").textContent = brl(r.dsr);
+        $("liquido").textContent = brl(r.total);
+      });
+    },
+
+    familia: function () {
+      ligar(["bruto", "filhos"], function () {
+        var rem = lerNumero($("bruto").value);
+        var r = CalcCLT.salarioFamilia(rem, lerNumero($("filhos").value));
+        var lim = brl(CalcCLT.SF_2026.limite);
+        $("verbas").innerHTML = !rem ? "<tr><td>Informe a remuneração mensal</td><td class=\"v\">—</td></tr>" : r.direito
+          ? linha("Cota por filho", "Filho até 14 anos ou inválido", CalcCLT.SF_2026.cota, "prov") +
+            "<tr><td>Filhos considerados</td><td class=\"v\">" + r.filhos + "</td></tr>"
+          : "<tr><td>Sem direito<small>O salário-família é pago a quem recebe até " + lim + " por mês</small></td><td class=\"v\">—</td></tr>";
+        $("liquido").textContent = brl(r.total);
+      });
+    },
+
+    plr: function () {
+      ligar(["bruto", "anterior", "irant"], function () {
+        var r = CalcCLT.plr(lerNumero($("bruto").value), { anterior: lerNumero($("anterior").value), irAnterior: lerNumero($("irant").value) });
+        var det = r.aliquota ? "Base anual " + brl(r.baseAnual) + " × " + pct(r.aliquota) + " − " + brl(r.deduzir) : "Isento até " + brl(CalcCLT.PLR_TABELA[0].ate) + " no ano";
+        var rows = linha("PLR recebida agora", "", r.valor, "prov") +
+          linha("Imposto sobre a PLR do ano", det, r.impostoAnual, "desc");
+        if (r.irAnterior) rows += linha("IR já retido em PLR anterior", r.irEstimado ? "Estimado pela tabela; informe o valor real se souber" : "Abatido do imposto do ano", r.irAnterior, "prov");
+        rows += linha("IR desta parcela", "", r.ir, "desc");
+        $("verbas").innerHTML = rows;
+        $("t-prov").textContent = brl(r.valor);
+        $("t-desc").textContent = brl(r.ir);
+        $("liquido").textContent = brl(r.liquido);
+      });
+    },
+
+    autonomo: function () {
+      function mostrar() {
+        var tipo = $("tipo").value;
+        $("campo-valor").hidden = tipo === "simplificado" || tipo === "mei";
+        $("campo-atividade").hidden = tipo !== "mei";
+      }
+      ligar(["tipo", "bruto", "atividade"], function () {
+        mostrar();
+        var tipo = $("tipo").value;
+        var r = CalcCLT.inssAutonomo(tipo, lerNumero($("bruto").value), $("atividade").value);
+        var nota = r.ajuste === "minimo" ? "Abaixo do salário mínimo: a contribuição mínima é sobre " + brl(r.base)
+          : r.ajuste === "teto" ? "Limitado ao teto de " + brl(CalcCLT.TETO_INSS)
+          : r.ajuste === "complementar" ? "Abaixo do salário mínimo: é preciso complementar a contribuição por conta própria"
+          : (tipo === "individual" && !lerNumero($("bruto").value)) ? "Informe quanto recebe; sem valor, vale o mínimo" : "";
+        var nomes = { individual: "Contribuição de 20%", simplificado: "Plano simplificado (11% do salário mínimo)",
+          prestador: "Retenção de 11% pela empresa", mei: "INSS do MEI (5% do salário mínimo)" };
+        var rows = linha("Base de cálculo", nota, r.base, "prov") + linha(nomes[tipo] || nomes.individual, "", r.contribuicao, "desc");
+        if (r.extra) rows += linha(r.extra === 1 ? "ICMS" : r.extra === 5 ? "ISS" : "ICMS + ISS", "Valor fixo do DAS", r.extra, "desc");
+        $("verbas").innerHTML = rows;
+        $("liquido").textContent = brl(r.guia);
+        $("rotulo-final").textContent = tipo === "prestador" ? "Retido pela empresa no mês" : "Total da guia no mês";
+      });
+    },
+
+    henoturna: function () {
+      ligar(["bruto", "jornada", "horas", "adicional", "tipo"], function () {
+        var tipo = $("tipo").value === "urbano" ? "urbano" : "rural";
+        var r = CalcCLT.horaExtraNoturna(lerNumero($("bruto").value), lerNumero($("jornada").value), lerNumero($("horas").value), parseFloat($("adicional").value), tipo);
+        var fmtH = function (h) { return (h || 0).toLocaleString("pt-BR", { maximumFractionDigits: 2 }) + " h"; };
+        $("verbas").innerHTML =
+          linha("Valor da hora normal", "", r.valorHora, "prov") +
+          linha("Hora noturna", "Hora normal + " + pct(r.adicionalNoturno), r.valorHoraNoturna, "prov") +
+          linha("Hora extra noturna", "Hora noturna + " + pct(r.adicionalHE), r.valorHoraExtraNoturna, "prov") +
+          "<tr><td>Horas consideradas<small>" + (tipo === "urbano" ? fmtH(r.horasRelogio) + " no relógio × 60 ÷ 52,5" : "Sem hora reduzida no trabalho rural") + "</small></td><td class=\"v\">" + fmtH(r.horasConsideradas) + "</td></tr>";
+        $("liquido").textContent = brl(r.total);
+      });
+    },
+
     conversor: function () {
       var cat = document.querySelector("main").dataset.categoria;
       var C = ConvCC.CATEGORIAS[cat];

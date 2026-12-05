@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculadora de DSR sobre horas extras | Conta Certa</title>
+<meta name="description" content="Calcule o DSR (descanso semanal remunerado) sobre horas extras: valor das horas extras ÷ dias úteis × domingos e feriados.">
+<link rel="canonical" href="https://autopilot-pensativalabs.github.io/dsr/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Calculadora de DSR sobre horas extras | Conta Certa">
+<meta property="og:description" content="Calcule o DSR (descanso semanal remunerado) sobre horas extras: valor das horas extras ÷ dias úteis × domingos e feriados.">
+<meta property="og:url" content="https://autopilot-pensativalabs.github.io/dsr/">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="Conta Certa">
+<meta property="og:image" content="https://autopilot-pensativalabs.github.io/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Calculadora de DSR sobre horas extras", "url": "https://autopilot-pensativalabs.github.io/dsr/", "description": "Calcule o DSR (descanso semanal remunerado) sobre horas extras: valor das horas extras ÷ dias úteis × domingos e feriados.", "applicationCategory": "FinanceApplication", "operatingSystem": "Qualquer navegador", "inLanguage": "pt-BR", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "BRL"}}</script>
+<meta name="theme-color" content="#1d3557">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "O que é DSR sobre horas extras?", "acceptedAnswer": {"@type": "Answer", "text": "É o reflexo das horas extras no descanso semanal remunerado. Quem faz horas extras habituais recebe também um valor extra pelos domingos e feriados do mês (Súmula 172 do TST)."}}, {"@type": "Question", "name": "Como calcular o DSR das horas extras?", "acceptedAnswer": {"@type": "Answer", "text": "Divida o valor total das horas extras do mês pelo número de dias úteis e multiplique pelo número de domingos e feriados do mês."}}, {"@type": "Question", "name": "Sábado conta como dia útil no DSR?", "acceptedAnswer": {"@type": "Answer", "text": "Em regra, sim: para o cálculo do DSR, o sábado é dia útil, mesmo para quem não trabalha aos sábados, e só domingos e feriados ficam de fora. A convenção coletiva pode definir outra regra, e para bancários o sábado é dia útil não trabalhado (Súmula 113 do TST)."}}]}</script>
+<script src="/assets/calc.js" defer></script><script src="/assets/conv.js" defer></script><script src="/assets/app.js" defer></script>
+</head>
+<body>
+<header class="topo"><div class="dentro">
+<a class="marca" href="/"><span class="selo" aria-hidden="true">C</span>Conta Certa</a>
+<nav class="nav" aria-label="Ferramentas"><a href="/">Salário líquido</a><a href="/rescisao/">Rescisão</a><a href="/ferias/">Férias</a><a href="/decimo-terceiro/">13º</a><a href="/calculadoras/">Todas</a><a href="/conversores/">Conversores</a></nav>
+</div></header>
+<main data-ferramenta="dsr">
+<h1>Calculadora de DSR sobre horas extras</h1>
+<p class="sub">Calcule o descanso semanal remunerado (DSR) sobre as horas extras do mês, a partir do salário, das horas feitas e dos dias úteis.</p>
+<div class="calc">
+<form class="form" onsubmit="return false">
+<div class="campo"><label for="bruto">Salário mensal</label><div class="prefixo"><span>R$</span><input id="bruto" inputmode="decimal" autocomplete="off" value="3.000,00"></div></div>
+<div class="linha2"><div class="campo"><label for="jornada">Jornada mensal (h)<span class="dica">44 h/sem = 220 h</span></label><input id="jornada" inputmode="numeric" autocomplete="off" value="220"></div><div class="campo"><label for="qtd">Horas extras no mês</label><input id="qtd" inputmode="decimal" autocomplete="off" value="10"></div></div>
+<div class="campo"><label for="adicional">Adicional</label><select id="adicional"><option value="0.5">50% (dias úteis)</option><option value="1">100% (domingos e feriados)</option></select></div>
+<div class="linha2"><div class="campo"><label for="uteis">Dias úteis no mês<span class="dica">Segunda a sábado</span></label><input id="uteis" inputmode="numeric" autocomplete="off" value="25"></div><div class="campo"><label for="domingos">Domingos e feriados</label><input id="domingos" inputmode="numeric" autocomplete="off" value="5"></div></div>
+</form>
+<section class="holerite" aria-label="Resultado">
+<div class="hol-topo"><strong>DSR sobre horas extras</strong><span>Competência 2026</span></div>
+<table class="verbas"><thead><tr><th>Verba</th><th class="v">Valor</th></tr></thead><tbody id="verbas"></tbody></table>
+<div class="totais"><div>Horas extras<b id="t-prov">—</b></div><div>DSR<b id="t-desc">—</b></div></div>
+<div class="liquido"><span>Horas extras + DSR</span><output id="liquido">—</output></div>
+<p class="nota">Valores brutos, antes de INSS e IR.</p>
+</section>
+</div>
+<div class="texto"><h2>Como o cálculo é feito</h2>
+<p>DSR = valor das horas extras do mês ÷ dias úteis × domingos e feriados (Lei 605/1949, art. 7º, e Súmula 172 do TST). Os dias úteis vão de segunda a sábado, sem os feriados.</p>
+<p>Exemplo: salário de R$ 3.000, jornada de 220 h e 10 horas extras a 50% dão R$ 204,55. Num mês com 25 dias úteis e 5 domingos e feriados, o DSR é R$ 204,55 ÷ 25 × 5 = R$ 40,91. Total: R$ 245,45.</p>
+<p class="aviso">Estimativa para fins informativos, com base nas tabelas oficiais de 2026. Pode haver diferença de centavos por arredondamento. Não substitui o seu holerite nem a orientação de um contador.</p><h2>Perguntas frequentes</h2><details><summary>O que é DSR sobre horas extras?</summary><p>É o reflexo das horas extras no descanso semanal remunerado. Quem faz horas extras habituais recebe também um valor extra pelos domingos e feriados do mês (Súmula 172 do TST).</p></details><details><summary>Como calcular o DSR das horas extras?</summary><p>Divida o valor total das horas extras do mês pelo número de dias úteis e multiplique pelo número de domingos e feriados do mês.</p></details><details><summary>Sábado conta como dia útil no DSR?</summary><p>Em regra, sim: para o cálculo do DSR, o sábado é dia útil, mesmo para quem não trabalha aos sábados, e só domingos e feriados ficam de fora. A convenção coletiva pode definir outra regra, e para bancários o sábado é dia útil não trabalhado (Súmula 113 do TST).</p></details></div>
+<p class="veja"><a href="/horas-extras/">Calcule só o valor das horas extras</a> · <a href="/">Veja o salário líquido com os descontos</a></p><div class="indice"><section><h2>Outras calculadoras trabalhistas</h2><ul><li><a href="/"><strong>Salário líquido 2026</strong><span>INSS, IRRF e líquido</span></a></li><li><a href="/inss-2026/"><strong>INSS 2026</strong><span>Desconto faixa a faixa</span></a></li><li><a href="/isencao-ir-2026/"><strong>Isenção do IR 2026</strong><span>Quanto a nova lei aumenta seu salário</span></a></li><li><a href="/horas-extras/"><strong>Horas extras</strong><span>50%, 100% ou outro percentual</span></a></li><li><a href="/rescisao/"><strong>Rescisão</strong><span>Verbas da demissão, aviso e multa do FGTS</span></a></li><li><a href="/ferias/"><strong>Férias</strong><span>Com 1/3, abono, INSS e IR</span></a></li><li><a href="/decimo-terceiro/"><strong>13º salário</strong><span>1ª e 2ª parcela com descontos</span></a></li><li><a href="/fgts/"><strong>FGTS</strong><span>Depósitos, saldo e multa</span></a></li><li><a href="/seguro-desemprego/"><strong>Seguro-desemprego 2026</strong><span>Valor e número de parcelas</span></a></li><li><a href="/adicional-noturno/"><strong>Adicional noturno</strong><span>Urbano 20% e rural 25%</span></a></li><li><a href="/hora-extra-noturna/"><strong>Hora extra noturna</strong><span>Adicional noturno + hora extra</span></a></li><li><a href="/salario-familia/"><strong>Salário-família 2026</strong><span>R$ 67,54 por filho</span></a></li><li><a href="/plr/"><strong>PLR</strong><span>Imposto da participação nos lucros</span></a></li><li><a href="/inss-autonomo/"><strong>INSS de autônomo e MEI</strong><span>20%, 11% ou DAS do MEI</span></a></li></ul></section></div>
+</main>
+<footer class="rodape"><div class="dentro">
+<span>Conta Certa · Calculadoras e conversores gratuitos. Os cálculos rodam no seu navegador; nada é enviado.</span>
+<span><a href="/sobre/">Sobre</a> · <a href="/privacidade/">Privacidade</a> · <a href="/aviso-legal/">Aviso legal</a></span>
+</div></footer>
+</body>
+</html>
