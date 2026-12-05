@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculadora de horas extras 50% e 100% | Conta Certa</title>
+<meta name="description" content="Calcule o valor da hora extra com adicional de 50%, 100% ou outro percentual, a partir do salário e da jornada mensal.">
+<link rel="canonical" href="https://autopilot-pensativalabs.github.io/horas-extras/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Calculadora de horas extras 50% e 100% | Conta Certa">
+<meta property="og:description" content="Calcule o valor da hora extra com adicional de 50%, 100% ou outro percentual, a partir do salário e da jornada mensal.">
+<meta property="og:url" content="https://autopilot-pensativalabs.github.io/horas-extras/">
+<meta property="og:locale" content="pt_BR">
+<meta name="theme-color" content="#1d3557">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Como calcular o valor da hora extra?", "acceptedAnswer": {"@type": "Answer", "text": "Divida o salário pela jornada mensal (220 horas para quem trabalha 44 horas por semana) e acrescente o adicional: no mínimo 50% em dias úteis, normalmente 100% em domingos e feriados."}}, {"@type": "Question", "name": "Qual a jornada mensal para 40 horas semanais?", "acceptedAnswer": {"@type": "Answer", "text": "200 horas por mês."}}]}</script>
+<script src="/assets/calc.js" defer></script><script src="/assets/conv.js" defer></script><script src="/assets/app.js" defer></script>
+</head>
+<body>
+<header class="topo"><div class="dentro">
+<a class="marca" href="/"><span class="selo" aria-hidden="true">C</span>Conta Certa</a>
+<nav class="nav" aria-label="Ferramentas"><a href="/">Salário líquido</a><a href="/inss-2026/">INSS</a><a href="/isencao-ir-2026/">Isenção IR</a><a href="/horas-extras/" aria-current="page">Horas extras</a><a href="/conversores/">Conversores</a></nav>
+</div></header>
+<main data-ferramenta="horas">
+<h1>Calculadora de horas extras</h1>
+<p class="sub">Descubra o valor da sua hora normal, da hora extra e quanto vão render as horas extras do mês.</p>
+<div class="calc">
+<form class="form" onsubmit="return false">
+<div class="campo"><label for="bruto">Salário mensal</label><div class="prefixo"><span>R$</span><input id="bruto" inputmode="decimal" autocomplete="off" value="3.000,00"></div></div>
+<div class="linha2"><div class="campo"><label for="jornada">Jornada mensal (h)<span class="dica">44 h/sem = 220 h</span></label><input id="jornada" inputmode="numeric" autocomplete="off" value="220"></div><div class="campo"><label for="qtd">Horas extras</label><input id="qtd" inputmode="decimal" autocomplete="off" value="10"></div></div>
+<div class="campo"><label for="adicional">Adicional</label><select id="adicional"><option value="0.5">50% (dias úteis)</option><option value="1">100% (domingos e feriados)</option><option value="outro">Outro percentual</option></select></div>
+<div class="campo" id="campo-outro" hidden><label for="outro">Percentual do adicional (%)</label><input id="outro" inputmode="decimal" autocomplete="off" value="70"></div>
+</form>
+<section class="holerite" aria-label="Resultado">
+<div class="hol-topo"><strong>Horas extras do mês</strong><span>Competência 2026</span></div>
+<table class="verbas"><thead><tr><th>Verba</th><th class="v">Valor</th></tr></thead><tbody id="verbas"></tbody></table>
+
+<div class="liquido"><span>Total bruto das horas extras</span><output id="liquido">—</output></div>
+<p class="nota">Valor bruto, antes de INSS e IRRF. Reflexos em DSR, férias e 13º não estão incluídos.</p>
+</section>
+</div>
+<div class="texto"><h2>Como o cálculo é feito</h2>
+<p>Valor da hora = salário ÷ jornada mensal. Hora extra = valor da hora × (1 + adicional). Total = hora extra × quantidade de horas. A Constituição garante adicional mínimo de 50%; convenções coletivas podem prever percentuais maiores.</p>
+<p class="aviso">Estimativa para fins informativos, com base nas tabelas oficiais de 2026. Pode haver diferença de centavos por arredondamento. Não substitui o seu holerite nem a orientação de um contador.</p><h2>Perguntas frequentes</h2><details><summary>Como calcular o valor da hora extra?</summary><p>Divida o salário pela jornada mensal (220 horas para quem trabalha 44 horas por semana) e acrescente o adicional: no mínimo 50% em dias úteis, normalmente 100% em domingos e feriados.</p></details><details><summary>Qual a jornada mensal para 40 horas semanais?</summary><p>200 horas por mês.</p></details></div>
+</main>
+<footer class="rodape"><div class="dentro">
+<span>Conta Certa · Calculadoras e conversores gratuitos. Os cálculos rodam no seu navegador; nada é enviado.</span>
+<span><a href="/sobre/">Sobre</a> · <a href="/privacidade/">Privacidade</a> · <a href="/aviso-legal/">Aviso legal</a></span>
+</div></footer>
+</body>
+</html>
