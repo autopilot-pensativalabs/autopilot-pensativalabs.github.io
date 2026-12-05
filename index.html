@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculadora de salário líquido 2026 — INSS e IR com isenção até R$ 5 mil | Conta Certa</title>
+<meta name="description" content="Calcule o salário líquido 2026 com a nova tabela do INSS e o imposto de renda com isenção até R$ 5 mil (Lei 15.270/2025). Grátis e na hora.">
+<link rel="canonical" href="https://autopilot-pensativalabs.github.io/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Calculadora de salário líquido 2026 — INSS e IR com isenção até R$ 5 mil | Conta Certa">
+<meta property="og:description" content="Calcule o salário líquido 2026 com a nova tabela do INSS e o imposto de renda com isenção até R$ 5 mil (Lei 15.270/2025). Grátis e na hora.">
+<meta property="og:url" content="https://autopilot-pensativalabs.github.io/">
+<meta property="og:locale" content="pt_BR">
+<meta name="theme-color" content="#1d3557">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Como calcular o salário líquido em 2026?", "acceptedAnswer": {"@type": "Answer", "text": "Do salário bruto, desconte o INSS (tabela progressiva de 7,5% a 14%) e depois o IRRF, calculado sobre o salário menos o INSS e as deduções. Em 2026, quem ganha até R$ 5.000 por mês tem o imposto zerado pela redução da Lei 15.270/2025."}}, {"@type": "Question", "name": "Quem ganha R$ 5.000 paga imposto de renda em 2026?", "acceptedAnswer": {"@type": "Answer", "text": "Não. Para rendimentos tributáveis de até R$ 5.000,00 no mês, a redução de até R$ 312,89 zera o imposto retido na fonte."}}, {"@type": "Question", "name": "O que é o desconto simplificado?", "acceptedAnswer": {"@type": "Answer", "text": "É uma dedução fixa de R$ 607,20 por mês que substitui as deduções legais (INSS, dependentes e pensão) quando for mais vantajosa. A calculadora escolhe a opção que resulta em menos imposto."}}, {"@type": "Question", "name": "Quanto se deduz por dependente?", "acceptedAnswer": {"@type": "Answer", "text": "R$ 189,59 por dependente, por mês, na base de cálculo do IRRF."}}]}</script>
+<script src="/assets/calc.js" defer></script><script src="/assets/conv.js" defer></script><script src="/assets/app.js" defer></script>
+</head>
+<body>
+<header class="topo"><div class="dentro">
+<a class="marca" href="/"><span class="selo" aria-hidden="true">C</span>Conta Certa</a>
+<nav class="nav" aria-label="Ferramentas"><a href="/" aria-current="page">Salário líquido</a><a href="/inss-2026/">INSS</a><a href="/isencao-ir-2026/">Isenção IR</a><a href="/horas-extras/">Horas extras</a><a href="/conversores/">Conversores</a></nav>
+</div></header>
+<main data-ferramenta="salario">
+<h1>Calculadora de salário líquido 2026</h1>
+<p class="sub">Digite o salário bruto e veja na hora o desconto de INSS, o imposto de renda já com a nova isenção até R$ 5 mil e quanto cai na conta.</p>
+<div class="calc">
+<form class="form" onsubmit="return false">
+<div class="campo"><label for="bruto">Salário bruto mensal</label><div class="prefixo"><span>R$</span><input id="bruto" inputmode="decimal" autocomplete="off" value="5.900,00"></div></div>
+<div class="campo"><label for="dependentes">Dependentes para o IR<span class="dica">Filhos, cônjuge e outros dependentes legais</span></label><input id="dependentes" inputmode="numeric" autocomplete="off" value="0"></div>
+<div class="campo"><label for="pensao">Pensão alimentícia judicial<span class="dica">Opcional</span></label><div class="prefixo"><span>R$</span><input id="pensao" inputmode="decimal" autocomplete="off" value=""></div></div>
+<div class="campo"><label for="outros">Outros descontos<span class="dica">Opcional: vale-transporte, plano de saúde, etc.</span></label><div class="prefixo"><span>R$</span><input id="outros" inputmode="decimal" autocomplete="off" value=""></div></div>
+</form>
+<section class="holerite" aria-label="Resultado">
+<div class="hol-topo"><strong>Demonstrativo de pagamento</strong><span>Competência 2026</span></div>
+<table class="verbas"><thead><tr><th>Verba</th><th class="v">Valor</th></tr></thead><tbody id="verbas"></tbody></table>
+<div class="totais"><div>Total de proventos<b id="t-prov">—</b></div><div>Total de descontos<b id="t-desc">—</b></div></div>
+<div class="liquido"><span>Líquido a receber</span><output id="liquido">—</output></div>
+<p class="nota">INSS e IRRF calculados com as tabelas oficiais de 2026.</p>
+</section>
+</div>
+<div class="texto">
+<h2>Como o cálculo é feito</h2>
+<p>Primeiro sai o <strong>INSS</strong>, de forma progressiva: cada alíquota incide só sobre a parte do salário dentro da sua faixa. Depois vem o <strong>imposto de renda</strong>: da base (salário menos INSS, dependentes e pensão, ou o desconto simplificado, o que for maior) aplica-se a tabela mensal. Por fim, entra a <strong>redução de 2026</strong>, que zera o imposto até R$ 5.000 e o diminui gradualmente até R$ 7.350.</p>
+<h3>Tabela do INSS 2026</h3>
+<div class="rolagem"><table class="tabela"><thead><tr><th>Salário de contribuição</th><th class="v">Alíquota</th></tr></thead><tbody>
+<tr><td>até R$ 1.621,00</td><td class="v">7,5%</td></tr>
+<tr><td>de R$ 1.621,01 até R$ 2.902,84</td><td class="v">9%</td></tr>
+<tr><td>de R$ 2.902,85 até R$ 4.354,27</td><td class="v">12%</td></tr>
+<tr><td>de R$ 4.354,28 até R$ 8.475,55</td><td class="v">14%</td></tr>
+</tbody></table></div>
+<p class="fonte">Fonte: Portaria Interministerial MPS/MF nº 13/2026, válida desde 1º de janeiro de 2026. Teto de contribuição: R$ 8.475,55 (desconto máximo de R$ 988,09).</p>
+<h3>Tabela do imposto de renda 2026</h3>
+<div class="rolagem"><table class="tabela"><thead><tr><th>Base de cálculo mensal</th><th class="v">Alíquota</th><th class="v">Parcela a deduzir</th></tr></thead><tbody>
+<tr><td>até R$ 2.428,80</td><td class="v">isento</td><td class="v">—</td></tr>
+<tr><td>de R$ 2.428,81 até R$ 2.826,65</td><td class="v">7,5%</td><td class="v">R$ 182,16</td></tr>
+<tr><td>de R$ 2.826,66 até R$ 3.751,05</td><td class="v">15%</td><td class="v">R$ 394,16</td></tr>
+<tr><td>de R$ 3.751,06 até R$ 4.664,68</td><td class="v">22,5%</td><td class="v">R$ 675,49</td></tr>
+<tr><td>acima de R$ 4.664,68</td><td class="v">27,5%</td><td class="v">R$ 908,73</td></tr>
+</tbody></table></div>
+<div class="rolagem"><table class="tabela"><thead><tr><th>Rendimento tributável no mês</th><th>Redução do imposto (Lei 15.270/2025)</th></tr></thead><tbody>
+<tr><td>até R$ 5.000,00</td><td>até R$ 312,89, zerando o imposto</td></tr>
+<tr><td>de R$ 5.000,01 até R$ 7.350,00</td><td>R$ 978,62 − (0,133145 × rendimento tributável)</td></tr>
+<tr><td>acima de R$ 7.350,00</td><td>sem redução</td></tr>
+</tbody></table></div>
+<p class="fonte">Fonte: Receita Federal — tabela de incidência mensal a partir de janeiro de 2026 (Lei 15.191/2025) e redução mensal da Lei 15.270/2025. Dedução por dependente: R$ 189,59. Desconto simplificado mensal: R$ 607,20.</p>
+<p class="aviso">Estimativa para fins informativos, com base nas tabelas oficiais de 2026. Pode haver diferença de centavos por arredondamento. Não substitui o seu holerite nem a orientação de um contador.</p>
+<h2>Perguntas frequentes</h2><details><summary>Como calcular o salário líquido em 2026?</summary><p>Do salário bruto, desconte o INSS (tabela progressiva de 7,5% a 14%) e depois o IRRF, calculado sobre o salário menos o INSS e as deduções. Em 2026, quem ganha até R$ 5.000 por mês tem o imposto zerado pela redução da Lei 15.270/2025.</p></details><details><summary>Quem ganha R$ 5.000 paga imposto de renda em 2026?</summary><p>Não. Para rendimentos tributáveis de até R$ 5.000,00 no mês, a redução de até R$ 312,89 zera o imposto retido na fonte.</p></details><details><summary>O que é o desconto simplificado?</summary><p>É uma dedução fixa de R$ 607,20 por mês que substitui as deduções legais (INSS, dependentes e pensão) quando for mais vantajosa. A calculadora escolhe a opção que resulta em menos imposto.</p></details><details><summary>Quanto se deduz por dependente?</summary><p>R$ 189,59 por dependente, por mês, na base de cálculo do IRRF.</p></details>
+</div>
+<div class="indice">
+<section><h2>Trabalho</h2><ul><li><a href="/"><strong>Salário líquido 2026</strong><span>INSS, IRRF e líquido</span></a></li><li><a href="/inss-2026/"><strong>INSS 2026</strong><span>Desconto faixa a faixa</span></a></li><li><a href="/isencao-ir-2026/"><strong>Isenção do IR 2026</strong><span>Quanto a nova lei aumenta seu salário</span></a></li><li><a href="/horas-extras/"><strong>Horas extras</strong><span>50%, 100% ou outro percentual</span></a></li></ul></section>
+<section><h2>Conversores de unidades</h2><ul><li><a href="/converter/comprimento/"><strong>Comprimento</strong><span>metros, pés, polegadas, milhas</span></a></li><li><a href="/converter/massa/"><strong>Massa</strong><span>quilos, libras, gramas, arrobas</span></a></li><li><a href="/converter/temperatura/"><strong>Temperatura</strong><span>Celsius, Fahrenheit, Kelvin</span></a></li><li><a href="/converter/area/"><strong>Área</strong><span>m², hectares, alqueires, acres</span></a></li><li><a href="/converter/volume/"><strong>Volume</strong><span>litros, m³, galões, xícaras</span></a></li><li><a href="/converter/velocidade/"><strong>Velocidade</strong><span>km/h, m/s, mph, nós</span></a></li><li><a href="/converter/tempo/"><strong>Tempo</strong><span>horas, minutos, dias, semanas</span></a></li><li><a href="/converter/dados/"><strong>Dados digitais</strong><span>KB, MB, GB, GiB</span></a></li></ul></section>
+</div>
+</main>
+<footer class="rodape"><div class="dentro">
+<span>Conta Certa · Calculadoras e conversores gratuitos. Os cálculos rodam no seu navegador; nada é enviado.</span>
+<span><a href="/sobre/">Sobre</a> · <a href="/privacidade/">Privacidade</a> · <a href="/aviso-legal/">Aviso legal</a></span>
+</div></footer>
+</body>
+</html>
