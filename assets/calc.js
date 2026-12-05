@@ -149,10 +149,237 @@
     return { valorHora: r2(hora), valorHoraExtra: r2(horaExtra), quantidade: q, total: r2(horaExtra * q) };
   }
 
+
+  /* ---------- Datas (UTC, sem fuso) ---------- */
+  function data(s) {
+    if (s instanceof Date) return new Date(Date.UTC(s.getUTCFullYear(), s.getUTCMonth(), s.getUTCDate()));
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s || ""));
+    return m ? new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])) : null;
+  }
+  var DIA = 86400000;
+  function somaDias(d, n) { return new Date(d.getTime() + n * DIA); }
+  function somaMeses(d, n) {
+    var y = d.getUTCFullYear(), mo = d.getUTCMonth() + n, dia = d.getUTCDate();
+    var ult = new Date(Date.UTC(y, mo + 1, 0)).getUTCDate();
+    /* Código Civil art. 132 §3º: sem dia correspondente, o prazo vence no dia imediato (29/02 → 01/03). */
+    return dia > ult ? new Date(Date.UTC(y, mo + 1, 1)) : new Date(Date.UTC(y, mo, dia));
+  }
+  function anosCompletos(ini, fim) {
+    var a = 0;
+    while (somaMeses(ini, 12 * (a + 1)) <= somaDias(fim, 1)) a++;
+    return a;
+  }
+
+  /* Aviso prévio proporcional (Lei 12.506/2011): 30 + 3 por ano completo, máximo 90. */
+  function diasAviso(anos) { return Math.min(90, 30 + 3 * Math.max(0, Math.floor(anos))); }
+
+  /* Avos de 13º: meses civis de "desde" até "ate" com 15+ dias trabalhados. */
+  function avos13(desde, ate) {
+    if (!desde || !ate || ate < desde) return 0;
+    var n = 0, y = desde.getUTCFullYear(), m = desde.getUTCMonth();
+    while (Date.UTC(y, m, 1) <= ate.getTime()) {
+      var ini = new Date(Math.max(Date.UTC(y, m, 1), desde.getTime()));
+      var fim = new Date(Math.min(Date.UTC(y, m + 1, 0), ate.getTime()));
+      if ((fim - ini) / DIA + 1 >= 15) n++;
+      m++; if (m > 11) { m = 0; y++; }
+    }
+    return n;
+  }
+
+  /* Avos de férias proporcionais: meses do período aquisitivo em curso + fração acima de 14 dias. */
+  function avosFerias(admissao, ate) {
+    if (!admissao || !ate || ate < admissao) return 0;
+    var inicio = somaMeses(admissao, 12 * anosCompletos(admissao, ate));
+    var fimMais1 = somaDias(ate, 1), k = 0;
+    while (k < 12 && somaMeses(inicio, k + 1) <= fimMais1) k++;
+    var resto = (fimMais1 - somaMeses(inicio, k)) / DIA;
+    if (k < 12 && resto >= 15) k++;
+    return k;
+  }
+
+  /* Rescisão (valores brutos).
+     opts: { motivo: "sem_justa"|"pedido"|"acordo"|"justa", admissao, saida, aviso: "indenizado"|"trabalhado"|"cumprido"|"nao_cumprido", feriasVencidas, saldoFgts } */
+  function rescisao(salario, opts) {
+    opts = opts || {};
+    var s = num(salario), adm = data(opts.admissao), sai = data(opts.saida);
+    if (!adm || !sai || sai < adm) return { erro: "Informe a data de admissão e uma data de saída igual ou posterior." };
+    var motivo = opts.motivo || "sem_justa";
+    var aviso = opts.aviso || "indenizado";
+    var anos = anosCompletos(adm, sai);
+    var dAviso = diasAviso(anos);
+    var verbas = [];
+    var add = function (cod, nome, valor, detalhe) { verbas.push({ cod: cod, nome: nome, valor: r2(valor), detalhe: detalhe || "" }); };
+
+    var inicioMes = Date.UTC(sai.getUTCFullYear(), sai.getUTCMonth(), 1);
+    var ultimoDiaMes = somaDias(sai, 1).getUTCDate() === 1;
+    var diasMes = adm.getTime() <= inicioMes && ultimoDiaMes ? 30
+      : Math.min(30, (sai - new Date(Math.max(inicioMes, adm.getTime()))) / DIA + 1);
+    add("saldo", "Saldo de salário", s / 30 * diasMes, diasMes + " dia(s) trabalhados no mês");
+
+    var diasIndenizados = 0;
+    if ((motivo === "sem_justa" || motivo === "acordo") && aviso === "indenizado") {
+      var dPagos = motivo === "acordo" ? dAviso / 2 : dAviso;
+      diasIndenizados = Math.floor(dPagos);
+      add("aviso", "Aviso prévio indenizado", s / 30 * dPagos,
+          motivo === "acordo" ? "Metade do aviso de " + dAviso + " dias (" + String(dPagos).replace(".", ",") + " dias)" : dAviso + " dias (30 + 3 por ano completo)");
+    }
+    var fimProjetado = somaDias(sai, diasIndenizados);
+    var anoSaida = sai.getUTCFullYear();
+
+    var a13 = 0, a13Seg = 0, aFer = 0, integrais = 0;
+    if (motivo !== "justa") {
+      var fimAno = new Date(Date.UTC(anoSaida, 11, 31));
+      a13 = avos13(new Date(Math.max(Date.UTC(anoSaida, 0, 1), adm.getTime())), fimProjetado < fimAno ? fimProjetado : fimAno);
+      add("13", "13º salário proporcional de " + anoSaida, s / 12 * a13, a13 + "/12");
+      if (fimProjetado > fimAno) {
+        a13Seg = avos13(new Date(Date.UTC(anoSaida + 1, 0, 1)), fimProjetado);
+        if (a13Seg) add("13_seg", "13º salário proporcional de " + (anoSaida + 1), s / 12 * a13Seg, a13Seg + "/12, pela projeção do aviso");
+      }
+      /* Período aquisitivo que se completa no dia da saída ou durante a projeção do aviso: férias integrais simples. */
+      for (var k = 1; somaMeses(adm, 12 * k) <= somaDias(fimProjetado, 1); k++) {
+        if (somaDias(somaMeses(adm, 12 * k), -1) >= sai) integrais++;
+      }
+      if (integrais) {
+        add("ferias_int", "Férias integrais", s * integrais, "Período aquisitivo completado " + (diasIndenizados ? "até o fim da projeção do aviso" : "na saída"));
+        add("ferias_int_terco", "1/3 sobre férias integrais", s * integrais / 3, "");
+      }
+      aFer = avosFerias(adm, fimProjetado);
+      var fp = s / 12 * aFer;
+      add("ferias_prop", "Férias proporcionais", fp, aFer + "/12");
+      add("ferias_prop_terco", "1/3 sobre férias proporcionais", fp / 3, "");
+    }
+    var venc = opts.feriasVencidas === true ? 1 : Math.floor(num(opts.feriasVencidas));
+    if (venc) {
+      var dobro = venc === 2;
+      add("ferias_venc", "Férias vencidas" + (dobro ? " em dobro" : ""), s * (dobro ? 2 : 1), dobro ? "Prazo para tirar já passou (CLT art. 137)" : "1 período completo ainda não tirado");
+      add("ferias_venc_terco", "1/3 sobre férias vencidas", s * (dobro ? 2 : 1) / 3, "");
+    }
+    var proventos = r2(verbas.reduce(function (t, v) { return t + v.valor; }, 0));
+    var descontos = [];
+    var a13pago = Math.min(num(opts.adiantamento13), s / 12 * a13);
+    if (a13pago > 0) descontos.push({ cod: "adiant13", nome: "Adiantamento do 13º já recebido", valor: r2(a13pago), detalhe: "1ª parcela paga antes da saída" });
+    if (motivo === "pedido" && aviso === "nao_cumprido") {
+      var disponivel = proventos - a13pago;
+      var desc = Math.max(0, Math.min(s, disponivel));
+      descontos.push({ cod: "aviso_desc", nome: "Aviso prévio não cumprido", valor: r2(desc),
+        detalhe: desc < s ? "30 dias, limitado às verbas a receber (CLT art. 477 §5º)" : "30 dias (CLT art. 487 §2º)" });
+    }
+    var totalDesc = r2(descontos.reduce(function (t, v) { return t + v.valor; }, 0));
+    var pctMulta = motivo === "sem_justa" ? 0.4 : motivo === "acordo" ? 0.2 : 0;
+    /* FGTS de 8% sobre saldo de salário, aviso indenizado e 13º, que também entra na base da multa. */
+    var baseFgtsVerbas = verbas.filter(function (v) { return ["saldo", "aviso", "13", "13_seg"].indexOf(v.cod) >= 0; })
+      .reduce(function (t, v) { return t + v.valor; }, 0);
+    var fgtsVerbas = r2(baseFgtsVerbas * 0.08);
+    var multa = r2((num(opts.saldoFgts) + fgtsVerbas) * pctMulta);
+    return {
+      motivo: motivo, anos: anos, diasAviso: dAviso, diasIndenizados: diasIndenizados,
+      fimProjetado: fimProjetado.toISOString().slice(0, 10), avos13: a13, avos13Seguinte: a13Seg, avosFerias: aFer, feriasIntegrais: integrais, fgtsVerbas: fgtsVerbas,
+      verbas: verbas, descontos: descontos, proventos: proventos, totalDescontos: totalDesc,
+      liquidoVerbas: r2(proventos - totalDesc), multaFgts: multa, pctMulta: pctMulta,
+      saqueFgts: motivo === "sem_justa" ? 1 : motivo === "acordo" ? 0.8 : 0,
+      total: r2(proventos - totalDesc + multa)
+    };
+  }
+
+  /* Férias. opts: { dias (padrão 30), vender (bool), dependentes, media } */
+  function ferias(salario, opts) {
+    opts = opts || {};
+    var s = num(salario) + num(opts.media);
+    var dias = opts.dias == null ? 30 : Math.min(30, Math.floor(num(opts.dias)));
+    var diasAbono = opts.vender ? Math.floor(dias / 3) : 0;
+    var diasGozo = dias - diasAbono;
+    var fer = s / 30 * diasGozo, terco = fer / 3;
+    var abono = s / 30 * diasAbono, tercoAbono = abono / 3;
+    var baseInss = r2(fer + terco);
+    var contrib = inss(baseInss).total;
+    var rendIr = r2(fer + terco + tercoAbono);
+    var ir = irrf(rendIr, { inss: contrib, dependentes: opts.dependentes });
+    var bruto = r2(fer + terco + abono + tercoAbono);
+    return {
+      remuneracao: r2(s), diasGozo: diasGozo, diasAbono: diasAbono,
+      ferias: r2(fer), terco: r2(terco), abono: r2(abono), tercoAbono: r2(tercoAbono),
+      bruto: bruto, inss: contrib, irrf: ir, liquido: r2(bruto - contrib - ir.imposto)
+    };
+  }
+
+  /* 13º salário. opts: { meses (1–12), dependentes, media } */
+  function decimoTerceiro(salario, opts) {
+    opts = opts || {};
+    var s = num(salario) + num(opts.media);
+    var meses = Math.min(12, Math.floor(num(opts.meses)));
+    if (opts.meses == null) meses = 12;
+    var bruto = r2(s / 12 * meses);
+    var primeira = r2(bruto / 2);
+    var contrib = inss(bruto).total;
+    var dependentes = Math.floor(num(opts.dependentes));
+    var deducao = r2(contrib + dependentes * DEDUCAO_DEPENDENTE);
+    var base = r2(Math.max(0, bruto - deducao));
+    var t = impostoTabela(base);
+    var red = reducao(bruto, t.imposto);
+    var imposto = r2(Math.max(0, t.imposto - red));
+    return {
+      remuneracao: r2(s), meses: meses, bruto: bruto, primeira: primeira,
+      inss: contrib, deducao: deducao, base: base, impostoTabela: t.imposto, reducao: red, irrf: imposto,
+      segunda: r2(bruto - primeira - contrib - imposto), liquidoTotal: r2(bruto - contrib - imposto)
+    };
+  }
+
+  /* FGTS. opts: { meses, saldo, aliquota (0,08 ou 0,02) } */
+  function fgts(salario, opts) {
+    opts = opts || {};
+    var s = num(salario), meses = Math.floor(num(opts.meses)), aliq = opts.aliquota != null ? num(opts.aliquota) : 0.08;
+    var mensal = r2(s * aliq);
+    var sobre13 = r2(s * aliq * meses / 12);
+    var sobreTerco = r2(s / 3 * aliq * meses / 12);
+    var deposito = r2(mensal * meses + sobre13 + sobreTerco);
+    var saldoFinal = r2(num(opts.saldo) + deposito);
+    return { mensal: mensal, meses: meses, depositosMensais: r2(mensal * meses), sobre13: sobre13, sobreTerco: sobreTerco,
+      depositado: deposito, saldoFinal: saldoFinal, multa40: r2(saldoFinal * 0.4), multa20: r2(saldoFinal * 0.2) };
+  }
+
+  /* Seguro-desemprego 2026 (MTE, desde 11/01/2026). */
+  var SD_2026 = { faixa1: 2222.17, faixa2: 3703.99, fixo2: 1777.74, teto: 2518.65, minimo: 1621.00 };
+  function parcelasSeguro(solicitacao, meses) {
+    var m = Math.floor(num(meses)), sol = Math.floor(num(solicitacao)) || 1;
+    var minimo = sol === 1 ? 12 : sol === 2 ? 9 : 6;
+    if (m < minimo) return 0;
+    if (m >= 24) return 5;
+    if (m >= 12) return 4;
+    return 3;
+  }
+  function seguroDesemprego(salarios, opts) {
+    opts = opts || {};
+    var lista = (salarios || []).map(num).filter(function (v) { return v > 0; });
+    var media = lista.length ? r2(lista.reduce(function (a, b) { return a + b; }, 0) / lista.length) : 0;
+    var parcela;
+    if (media <= SD_2026.faixa1) parcela = media * 0.8;
+    else if (media <= SD_2026.faixa2) parcela = SD_2026.fixo2 + (media - SD_2026.faixa1) * 0.5;
+    else parcela = SD_2026.teto;
+    parcela = r2(Math.max(parcela, SD_2026.minimo));
+    if (!media) parcela = 0;
+    var n = parcelasSeguro(opts.solicitacao, opts.meses);
+    return { media: media, parcela: parcela, parcelas: n, total: r2(parcela * n),
+      minimoMeses: (Math.floor(num(opts.solicitacao)) || 1) === 1 ? 12 : (Math.floor(num(opts.solicitacao)) === 2 ? 9 : 6) };
+  }
+
+  /* Adicional noturno. tipo: "urbano" (20%, hora de 52min30s) | "rural" (25%, hora de 60 min). */
+  function adicionalNoturno(salario, jornadaMensal, horasRelogio, tipo) {
+    var s = num(salario), j = num(jornadaMensal) || 220, h = num(horasRelogio);
+    var rural = tipo === "rural";
+    var pct = rural ? 0.25 : 0.20;
+    var horas = rural ? h : h * 60 / 52.5;
+    var hora = s / j;
+    return { valorHora: r2(hora), percentual: pct, horasRelogio: h, horasNoturnas: Math.round(horas * 100) / 100,
+      adicionalHora: r2(hora * pct), total: r2(hora * pct * horas), valorHorasComAdicional: r2(hora * (1 + pct) * horas) };
+  }
+
   return {
     INSS_2026: INSS_2026, TETO_INSS: TETO_INSS, IRRF_2026: IRRF_2026,
     DEDUCAO_DEPENDENTE: DEDUCAO_DEPENDENTE, DESCONTO_SIMPLIFICADO: DESCONTO_SIMPLIFICADO,
     lerNumero: lerNumero, inss: inss, irrf: irrf, impostoTabela: impostoTabela, reducao: reducao,
-    salarioLiquido: salarioLiquido, ganhoIsencao: ganhoIsencao, horasExtras: horasExtras
+    salarioLiquido: salarioLiquido, ganhoIsencao: ganhoIsencao, horasExtras: horasExtras,
+    data: data, diasAviso: diasAviso, avos13: avos13, avosFerias: avosFerias, anosCompletos: anosCompletos,
+    rescisao: rescisao, ferias: ferias, decimoTerceiro: decimoTerceiro, fgts: fgts,
+    SD_2026: SD_2026, parcelasSeguro: parcelasSeguro, seguroDesemprego: seguroDesemprego, adicionalNoturno: adicionalNoturno
   };
 });

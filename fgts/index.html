@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculadora de FGTS — depósito mensal, saldo e multa de 40% | Conta Certa</title>
+<meta name="description" content="Calcule o FGTS: depósito mensal de 8%, valor acumulado com 13º e férias e multa de 40% ou 20% na rescisão.">
+<link rel="canonical" href="https://autopilot-pensativalabs.github.io/fgts/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Calculadora de FGTS — depósito mensal, saldo e multa de 40% | Conta Certa">
+<meta property="og:description" content="Calcule o FGTS: depósito mensal de 8%, valor acumulado com 13º e férias e multa de 40% ou 20% na rescisão.">
+<meta property="og:url" content="https://autopilot-pensativalabs.github.io/fgts/">
+<meta property="og:locale" content="pt_BR">
+<meta name="theme-color" content="#1d3557">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Quanto a empresa deposita de FGTS?", "acceptedAnswer": {"@type": "Answer", "text": "8% do salário bruto por mês, também sobre o 13º e o 1/3 de férias. Para jovem aprendiz, 2%."}}, {"@type": "Question", "name": "O FGTS é descontado do salário?", "acceptedAnswer": {"@type": "Answer", "text": "Não. O depósito é pago pela empresa, além do salário."}}, {"@type": "Question", "name": "Quanto é a multa do FGTS?", "acceptedAnswer": {"@type": "Answer", "text": "40% sobre o saldo depositado durante o contrato, na demissão sem justa causa, ou 20% na demissão por acordo."}}, {"@type": "Question", "name": "O FGTS rende juros?", "acceptedAnswer": {"@type": "Answer", "text": "Sim, 3% ao ano mais a TR, além da distribuição de parte do lucro do fundo. Esta calculadora não inclui esses rendimentos."}}]}</script>
+<script src="/assets/calc.js" defer></script><script src="/assets/conv.js" defer></script><script src="/assets/app.js" defer></script>
+</head>
+<body>
+<header class="topo"><div class="dentro">
+<a class="marca" href="/"><span class="selo" aria-hidden="true">C</span>Conta Certa</a>
+<nav class="nav" aria-label="Ferramentas"><a href="/">Salário líquido</a><a href="/rescisao/">Rescisão</a><a href="/ferias/">Férias</a><a href="/decimo-terceiro/">13º</a><a href="/calculadoras/" aria-current="page">Todas</a><a href="/conversores/">Conversores</a></nav>
+</div></header>
+<main data-ferramenta="fgts">
+<h1>Calculadora de FGTS</h1>
+<p class="sub">Veja quanto a empresa deposita de FGTS por mês, quanto acumula em um período e o valor da multa de 40% ou 20%.</p>
+<div class="calc">
+<form class="form" onsubmit="return false">
+<div class="campo"><label for="bruto">Salário bruto mensal</label><div class="prefixo"><span>R$</span><input id="bruto" inputmode="decimal" autocomplete="off" value="3.000,00"></div></div>
+<div class="linha2"><div class="campo"><label for="meses">Meses de trabalho</label><input id="meses" inputmode="numeric" autocomplete="off" value="12"></div><div class="campo"><label for="aliquota">Tipo de contrato</label><select id="aliquota"><option value="0.08">CLT (8%)</option><option value="0.02">Aprendiz (2%)</option></select></div></div>
+<div class="campo"><label for="saldo">Saldo atual do FGTS deste emprego<span class="dica">Opcional: só a conta deste contrato</span></label><div class="prefixo"><span>R$</span><input id="saldo" inputmode="decimal" autocomplete="off" value=""></div></div>
+</form>
+<section class="holerite" aria-label="Resultado">
+<div class="hol-topo"><strong>Extrato estimado do FGTS</strong><span>Competência 2026</span></div>
+<table class="verbas"><thead><tr><th>Verba</th><th class="v">Valor</th></tr></thead><tbody id="verbas"></tbody></table>
+<div class="totais"><div>Depositado no período<b id="t-prov">—</b></div><div>Saldo + multa de 40%<b id="t-desc">—</b></div></div>
+<div class="liquido"><span>Saldo estimado</span><output id="liquido">—</output></div>
+<p class="nota">Sem os rendimentos de 3% ao ano + TR e sem a distribuição de lucros do fundo.</p>
+</section>
+</div>
+<div class="texto">
+<h2>Como o cálculo é feito</h2>
+<p>Depósito mensal = salário × 8% (2% para aprendiz). A cada 12 meses entram também o FGTS do 13º e do 1/3 de férias, aqui distribuídos pelos meses informados. Saldo estimado = saldo atual + depósitos. A multa rescisória é de 40% (dispensa sem justa causa) ou 20% (acordo) sobre o saldo do contrato.</p>
+<p class="fonte">Fontes: Lei 8.036/1990 (arts. 13, 15 e 18) e CLT art. 484-A.</p>
+<p class="aviso">Estimativa para fins informativos, com base nas tabelas oficiais de 2026. Pode haver diferença de centavos por arredondamento. Não substitui o seu holerite nem a orientação de um contador.</p><h2>Perguntas frequentes</h2><details><summary>Quanto a empresa deposita de FGTS?</summary><p>8% do salário bruto por mês, também sobre o 13º e o 1/3 de férias. Para jovem aprendiz, 2%.</p></details><details><summary>O FGTS é descontado do salário?</summary><p>Não. O depósito é pago pela empresa, além do salário.</p></details><details><summary>Quanto é a multa do FGTS?</summary><p>40% sobre o saldo depositado durante o contrato, na demissão sem justa causa, ou 20% na demissão por acordo.</p></details><details><summary>O FGTS rende juros?</summary><p>Sim, 3% ao ano mais a TR, além da distribuição de parte do lucro do fundo. Esta calculadora não inclui esses rendimentos.</p></details></div>
+<div class="indice"><section><h2>Outras calculadoras trabalhistas</h2><ul><li><a href="/"><strong>Salário líquido 2026</strong><span>INSS, IRRF e líquido</span></a></li><li><a href="/inss-2026/"><strong>INSS 2026</strong><span>Desconto faixa a faixa</span></a></li><li><a href="/isencao-ir-2026/"><strong>Isenção do IR 2026</strong><span>Quanto a nova lei aumenta seu salário</span></a></li><li><a href="/horas-extras/"><strong>Horas extras</strong><span>50%, 100% ou outro percentual</span></a></li><li><a href="/rescisao/"><strong>Rescisão</strong><span>Verbas da demissão, aviso e multa do FGTS</span></a></li><li><a href="/ferias/"><strong>Férias</strong><span>Com 1/3, abono, INSS e IR</span></a></li><li><a href="/decimo-terceiro/"><strong>13º salário</strong><span>1ª e 2ª parcela com descontos</span></a></li><li><a href="/seguro-desemprego/"><strong>Seguro-desemprego 2026</strong><span>Valor e número de parcelas</span></a></li><li><a href="/adicional-noturno/"><strong>Adicional noturno</strong><span>Urbano 20% e rural 25%</span></a></li></ul></section></div>
+</main>
+<footer class="rodape"><div class="dentro">
+<span>Conta Certa · Calculadoras e conversores gratuitos. Os cálculos rodam no seu navegador; nada é enviado.</span>
+<span><a href="/sobre/">Sobre</a> · <a href="/privacidade/">Privacidade</a> · <a href="/aviso-legal/">Aviso legal</a></span>
+</div></footer>
+</body>
+</html>

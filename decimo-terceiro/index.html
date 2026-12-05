@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculadora de 13º salário 2026 — 1ª e 2ª parcela | Conta Certa</title>
+<meta name="description" content="Calcule o 13º salário 2026: 1ª parcela, 2ª parcela, INSS e imposto de renda com isenção até R$ 5 mil. Proporcional aos meses trabalhados.">
+<link rel="canonical" href="https://autopilot-pensativalabs.github.io/decimo-terceiro/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Calculadora de 13º salário 2026 — 1ª e 2ª parcela | Conta Certa">
+<meta property="og:description" content="Calcule o 13º salário 2026: 1ª parcela, 2ª parcela, INSS e imposto de renda com isenção até R$ 5 mil. Proporcional aos meses trabalhados.">
+<meta property="og:url" content="https://autopilot-pensativalabs.github.io/decimo-terceiro/">
+<meta property="og:locale" content="pt_BR">
+<meta name="theme-color" content="#1d3557">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Quando o 13º salário é pago?", "acceptedAnswer": {"@type": "Answer", "text": "A 1ª parcela até 30 de novembro e a 2ª até 20 de dezembro (Lei 4.749/1965)."}}, {"@type": "Question", "name": "Por que a 2ª parcela do 13º é menor?", "acceptedAnswer": {"@type": "Answer", "text": "Porque a 1ª parcela é paga sem descontos. O INSS e o imposto de renda do 13º inteiro são descontados na 2ª parcela."}}, {"@type": "Question", "name": "Como contar os meses do 13º?", "acceptedAnswer": {"@type": "Answer", "text": "Conta 1/12 por mês do ano em que você trabalhou 15 dias ou mais. Quem trabalhou o ano todo recebe 12/12, ou um salário inteiro."}}, {"@type": "Question", "name": "A isenção do IR até R$ 5 mil vale para o 13º?", "acceptedAnswer": {"@type": "Answer", "text": "Sim. O 13º é tributado separadamente, e a redução da Lei 15.270/2025 também se aplica a ele."}}]}</script>
+<script src="/assets/calc.js" defer></script><script src="/assets/conv.js" defer></script><script src="/assets/app.js" defer></script>
+</head>
+<body>
+<header class="topo"><div class="dentro">
+<a class="marca" href="/"><span class="selo" aria-hidden="true">C</span>Conta Certa</a>
+<nav class="nav" aria-label="Ferramentas"><a href="/">Salário líquido</a><a href="/rescisao/">Rescisão</a><a href="/ferias/">Férias</a><a href="/decimo-terceiro/" aria-current="page">13º</a><a href="/calculadoras/">Todas</a><a href="/conversores/">Conversores</a></nav>
+</div></header>
+<main data-ferramenta="decimo">
+<h1>Calculadora de 13º salário 2026</h1>
+<p class="sub">Calcule a 1ª e a 2ª parcela do décimo terceiro, com INSS e imposto de renda já com a isenção até R$ 5 mil.</p>
+<div class="calc">
+<form class="form" onsubmit="return false">
+<div class="campo"><label for="bruto">Salário bruto mensal</label><div class="prefixo"><span>R$</span><input id="bruto" inputmode="decimal" autocomplete="off" value="5.900,00"></div></div>
+<div class="campo"><label for="media">Média de horas extras e adicionais<span class="dica">Opcional</span></label><div class="prefixo"><span>R$</span><input id="media" inputmode="decimal" autocomplete="off" value=""></div></div>
+<div class="linha2"><div class="campo"><label for="meses">Meses trabalhados no ano<span class="dica">Com 15 dias ou mais</span></label><input id="meses" inputmode="numeric" autocomplete="off" value="12"></div><div class="campo"><label for="dependentes">Dependentes</label><input id="dependentes" inputmode="numeric" autocomplete="off" value="0"></div></div>
+</form>
+<section class="holerite" aria-label="Resultado">
+<div class="hol-topo"><strong>13º salário</strong><span>Competência 2026</span></div>
+<table class="verbas"><thead><tr><th>Verba</th><th class="v">Valor</th></tr></thead><tbody id="verbas"></tbody></table>
+<div class="totais"><div>1ª parcela<b id="t-prov">—</b></div><div>Líquido total do 13º<b id="t-desc">—</b></div></div>
+<div class="liquido"><span>2ª parcela (até 20/12)</span><output id="liquido">—</output></div>
+<p class="nota">INSS e IRRF incidem sobre o 13º inteiro e são descontados na 2ª parcela.</p>
+</section>
+</div>
+<div class="texto">
+<h2>Como o cálculo é feito</h2>
+<p>13º bruto = (salário + média de variáveis) ÷ 12 × meses trabalhados. A <strong>1ª parcela</strong> é metade do bruto, sem descontos. Na <strong>2ª parcela</strong> saem o INSS (tabela progressiva sobre o 13º inteiro) e o imposto de renda, que é exclusivo na fonte: base = 13º − INSS − R$ 189,59 por dependente, com a redução da Lei 15.270/2025 (art. 3º-A, §3º, da Lei 9.250/1995).</p>
+<p>Exemplo: salário de R$ 5.900,00 e 12 meses. 1ª parcela de R$ 2.950,00. INSS de R$ 627,51, imposto pela tabela de R$ 541,20, redução de R$ 193,06 e IR de R$ 348,14. 2ª parcela de R$ 1.974,35.</p>
+<p>Esta calculadora usa as deduções legais (INSS e dependentes) na base do imposto do 13º.</p>
+<h3>Tabela do INSS 2026</h3><div class="rolagem"><table class="tabela"><thead><tr><th>Salário de contribuição</th><th class="v">Alíquota</th></tr></thead><tbody>
+<tr><td>até R$ 1.621,00</td><td class="v">7,5%</td></tr>
+<tr><td>de R$ 1.621,01 até R$ 2.902,84</td><td class="v">9%</td></tr>
+<tr><td>de R$ 2.902,85 até R$ 4.354,27</td><td class="v">12%</td></tr>
+<tr><td>de R$ 4.354,28 até R$ 8.475,55</td><td class="v">14%</td></tr>
+</tbody></table></div>
+<p class="fonte">Fonte: Portaria Interministerial MPS/MF nº 13/2026, válida desde 1º de janeiro de 2026. Teto de contribuição: R$ 8.475,55 (desconto máximo de R$ 988,09).</p>
+<h3>Tabela do imposto de renda 2026</h3><div class="rolagem"><table class="tabela"><thead><tr><th>Base de cálculo mensal</th><th class="v">Alíquota</th><th class="v">Parcela a deduzir</th></tr></thead><tbody>
+<tr><td>até R$ 2.428,80</td><td class="v">isento</td><td class="v">—</td></tr>
+<tr><td>de R$ 2.428,81 até R$ 2.826,65</td><td class="v">7,5%</td><td class="v">R$ 182,16</td></tr>
+<tr><td>de R$ 2.826,66 até R$ 3.751,05</td><td class="v">15%</td><td class="v">R$ 394,16</td></tr>
+<tr><td>de R$ 3.751,06 até R$ 4.664,68</td><td class="v">22,5%</td><td class="v">R$ 675,49</td></tr>
+<tr><td>acima de R$ 4.664,68</td><td class="v">27,5%</td><td class="v">R$ 908,73</td></tr>
+</tbody></table></div>
+<div class="rolagem"><table class="tabela"><thead><tr><th>Rendimento tributável no mês</th><th>Redução do imposto (Lei 15.270/2025)</th></tr></thead><tbody>
+<tr><td>até R$ 5.000,00</td><td>até R$ 312,89, zerando o imposto</td></tr>
+<tr><td>de R$ 5.000,01 até R$ 7.350,00</td><td>R$ 978,62 − (0,133145 × rendimento tributável)</td></tr>
+<tr><td>acima de R$ 7.350,00</td><td>sem redução</td></tr>
+</tbody></table></div>
+<p class="fonte">Fonte: Receita Federal — tabela de incidência mensal a partir de janeiro de 2026 (Lei 15.191/2025) e redução mensal da Lei 15.270/2025. Dedução por dependente: R$ 189,59. Desconto simplificado mensal: R$ 607,20.</p>
+<p class="aviso">Estimativa para fins informativos, com base nas tabelas oficiais de 2026. Pode haver diferença de centavos por arredondamento. Não substitui o seu holerite nem a orientação de um contador.</p><h2>Perguntas frequentes</h2><details><summary>Quando o 13º salário é pago?</summary><p>A 1ª parcela até 30 de novembro e a 2ª até 20 de dezembro (Lei 4.749/1965).</p></details><details><summary>Por que a 2ª parcela do 13º é menor?</summary><p>Porque a 1ª parcela é paga sem descontos. O INSS e o imposto de renda do 13º inteiro são descontados na 2ª parcela.</p></details><details><summary>Como contar os meses do 13º?</summary><p>Conta 1/12 por mês do ano em que você trabalhou 15 dias ou mais. Quem trabalhou o ano todo recebe 12/12, ou um salário inteiro.</p></details><details><summary>A isenção do IR até R$ 5 mil vale para o 13º?</summary><p>Sim. O 13º é tributado separadamente, e a redução da Lei 15.270/2025 também se aplica a ele.</p></details></div>
+<div class="indice"><section><h2>Outras calculadoras trabalhistas</h2><ul><li><a href="/"><strong>Salário líquido 2026</strong><span>INSS, IRRF e líquido</span></a></li><li><a href="/inss-2026/"><strong>INSS 2026</strong><span>Desconto faixa a faixa</span></a></li><li><a href="/isencao-ir-2026/"><strong>Isenção do IR 2026</strong><span>Quanto a nova lei aumenta seu salário</span></a></li><li><a href="/horas-extras/"><strong>Horas extras</strong><span>50%, 100% ou outro percentual</span></a></li><li><a href="/rescisao/"><strong>Rescisão</strong><span>Verbas da demissão, aviso e multa do FGTS</span></a></li><li><a href="/ferias/"><strong>Férias</strong><span>Com 1/3, abono, INSS e IR</span></a></li><li><a href="/fgts/"><strong>FGTS</strong><span>Depósitos, saldo e multa</span></a></li><li><a href="/seguro-desemprego/"><strong>Seguro-desemprego 2026</strong><span>Valor e número de parcelas</span></a></li><li><a href="/adicional-noturno/"><strong>Adicional noturno</strong><span>Urbano 20% e rural 25%</span></a></li></ul></section></div>
+</main>
+<footer class="rodape"><div class="dentro">
+<span>Conta Certa · Calculadoras e conversores gratuitos. Os cálculos rodam no seu navegador; nada é enviado.</span>
+<span><a href="/sobre/">Sobre</a> · <a href="/privacidade/">Privacidade</a> · <a href="/aviso-legal/">Aviso legal</a></span>
+</div></footer>
+</body>
+</html>
