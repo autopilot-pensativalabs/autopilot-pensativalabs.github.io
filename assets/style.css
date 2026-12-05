@@ -133,3 +133,5 @@ input[type="date"] { min-width: 0; }
 @media (min-width: 900px) { .calc { grid-template-columns: minmax(300px, 380px) minmax(0, 1fr); } }
 .linha2 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 @media (max-width: 420px) { .linha2.datas { grid-template-columns: minmax(0, 1fr); } }
+.veja{margin:1.5rem 0 .5rem;padding:.75rem 1rem;border-left:3px solid var(--carteira-2);background:var(--folha);border-radius:0 var(--raio) var(--raio) 0;line-height:1.7}
+.veja a{font-weight:600;color:var(--carteira-2)}
