@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://autopilot-pensativalabs.github.io/sitemap.xml
