@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculadora de horas trabalhadas — ponto, hora extra e falta | Conta Certa</title>
+<meta name="description" content="Calcule as horas trabalhadas no dia pelo ponto: entrada, intervalo e saída. Veja hora extra, falta, tolerância de 10 minutos e horas em decimal.">
+<link rel="canonical" href="https://autopilot-pensativalabs.github.io/horas-trabalhadas/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Calculadora de horas trabalhadas — ponto, hora extra e falta | Conta Certa">
+<meta property="og:description" content="Calcule as horas trabalhadas no dia pelo ponto: entrada, intervalo e saída. Veja hora extra, falta, tolerância de 10 minutos e horas em decimal.">
+<meta property="og:url" content="https://autopilot-pensativalabs.github.io/horas-trabalhadas/">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="Conta Certa">
+<meta property="og:image" content="https://autopilot-pensativalabs.github.io/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Calculadora de horas trabalhadas — ponto, hora extra e falta", "url": "https://autopilot-pensativalabs.github.io/horas-trabalhadas/", "description": "Calcule as horas trabalhadas no dia pelo ponto: entrada, intervalo e saída. Veja hora extra, falta, tolerância de 10 minutos e horas em decimal.", "applicationCategory": "FinanceApplication", "operatingSystem": "Qualquer navegador", "inLanguage": "pt-BR", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "BRL"}}</script>
+<meta name="theme-color" content="#1d3557">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Como calcular as horas trabalhadas no dia?", "acceptedAnswer": {"@type": "Answer", "text": "Some o tempo da entrada até a saída para o intervalo e o tempo da volta do intervalo até a saída. O intervalo de almoço não conta como hora trabalhada."}}, {"@type": "Question", "name": "Quantos minutos de atraso ou de hora extra são tolerados?", "acceptedAnswer": {"@type": "Answer", "text": "Até 5 minutos em cada marcação do ponto, com no máximo 10 minutos no dia (art. 58, §1º, da CLT). Se passar de 10 minutos, conta o tempo todo, não só o excedente (Súmula 366 do TST)."}}, {"@type": "Question", "name": "Qual o intervalo mínimo de almoço?", "acceptedAnswer": {"@type": "Answer", "text": "Quem trabalha mais de 6 horas por dia tem direito a pelo menos 1 hora de intervalo, e no máximo 2 horas, salvo acordo. Acima de 4 horas e até 6 horas, o intervalo é de 15 minutos (art. 71 da CLT)."}}, {"@type": "Question", "name": "Como transformar horas em número decimal?", "acceptedAnswer": {"@type": "Answer", "text": "Divida os minutos por 60. 8h48 viram 8,8 horas; 7h30 viram 7,5 horas. O valor decimal é o que entra no cálculo de horas extras."}}]}</script>
+<script src="/assets/calc.js" defer></script><script src="/assets/conv.js" defer></script><script src="/assets/app.js" defer></script>
+</head>
+<body>
+<header class="topo"><div class="dentro">
+<a class="marca" href="/"><span class="selo" aria-hidden="true">C</span>Conta Certa</a>
+<nav class="nav" aria-label="Ferramentas"><a href="/">Salário líquido</a><a href="/rescisao/">Rescisão</a><a href="/ferias/">Férias</a><a href="/decimo-terceiro/">13º</a><a href="/calculadoras/">Todas</a><a href="/conversores/">Conversores</a></nav>
+</div></header>
+<main data-ferramenta="ponto">
+<h1>Calculadora de horas trabalhadas</h1>
+<p class="sub">Some as horas trabalhadas no dia a partir dos horários do ponto e veja o intervalo, a hora extra ou a falta em relação à sua jornada.</p>
+<div class="calc">
+<form class="form" onsubmit="return false">
+<div class="linha2"><div class="campo"><label for="entrada">Entrada</label><input id="entrada" type="time" value="08:00"></div><div class="campo"><label for="saida">Saída</label><input id="saida" type="time" value="18:30"></div></div>
+<div class="linha2"><div class="campo"><label for="saidaint">Início do intervalo<span class="dica">Opcional</span></label><input id="saidaint" type="time" value="12:00"></div><div class="campo"><label for="voltaint">Fim do intervalo<span class="dica">Opcional</span></label><input id="voltaint" type="time" value="13:00"></div></div>
+<div class="campo"><label for="jornadadia">Jornada diária contratada<span class="dica">Ex.: 08:00, 08:48 ou 6</span></label><input id="jornadadia" inputmode="text" autocomplete="off" placeholder="hh:mm" value="08:00"></div>
+</form>
+<section class="holerite" aria-label="Resultado">
+<div class="hol-topo"><strong>Ponto do dia</strong><span>Horas e minutos</span></div>
+<table class="verbas"><thead><tr><th>Item</th><th class="v">Horas</th></tr></thead><tbody id="verbas"></tbody></table>
+<div class="totais"><div>Trabalhado<b id="t-prov">—</b></div><div>Intervalo<b id="t-desc">—</b></div></div>
+<div class="liquido"><span>Saldo do dia</span><output id="liquido">—</output></div>
+<p class="nota">Horas de relógio. A tolerância da CLT (5 min por marcação, até 10 min no dia) depende dos horários previstos, que a calculadora não pede: o saldo aparece inteiro.</p>
+</section>
+</div>
+<div class="texto"><h2>Como o cálculo é feito</h2>
+<p>Horas trabalhadas = (início do intervalo − entrada) + (saída − fim do intervalo). Saídas depois da meia-noite são aceitas. O saldo é a diferença em relação à jornada contratada.</p>
+<p><strong>Tolerância:</strong> pela CLT (art. 58, §1º), variações de até 5 minutos em cada marcação do ponto, somando no máximo 10 minutos no dia, não contam como extra nem como falta. Se passar disso, conta o tempo todo (Súmula 366 do TST). Como a tolerância depende do horário previsto de cada marcação, a calculadora mostra o saldo inteiro e só avisa quando ele é de até 10 minutos.</p>
+<p>Para trabalho entre 22h e 5h, as horas aqui são de relógio. No pagamento, a hora noturna urbana é reduzida (52min30s): veja o <a href="/adicional-noturno/">adicional noturno</a> e a <a href="/hora-extra-noturna/">hora extra noturna</a>.</p>
+<p>Exemplo: entrada às 8h, intervalo das 12h às 13h e saída às 18h30, com jornada de 8 horas. São 9h30 trabalhadas, ou 9,5 horas, e 1h30 de hora extra (1,5 hora). Se a pessoa entrasse às 7h56 e saísse às 17h04, os 8 minutos a mais (4 em cada marcação) ficariam dentro da tolerância da CLT.</p>
+<p class="aviso">Estimativa para fins informativos, com base nas tabelas oficiais de 2026. Pode haver diferença de centavos por arredondamento. Não substitui o seu holerite nem a orientação de um contador.</p><h2>Perguntas frequentes</h2><details><summary>Como calcular as horas trabalhadas no dia?</summary><p>Some o tempo da entrada até a saída para o intervalo e o tempo da volta do intervalo até a saída. O intervalo de almoço não conta como hora trabalhada.</p></details><details><summary>Quantos minutos de atraso ou de hora extra são tolerados?</summary><p>Até 5 minutos em cada marcação do ponto, com no máximo 10 minutos no dia (art. 58, §1º, da CLT). Se passar de 10 minutos, conta o tempo todo, não só o excedente (Súmula 366 do TST).</p></details><details><summary>Qual o intervalo mínimo de almoço?</summary><p>Quem trabalha mais de 6 horas por dia tem direito a pelo menos 1 hora de intervalo, e no máximo 2 horas, salvo acordo. Acima de 4 horas e até 6 horas, o intervalo é de 15 minutos (art. 71 da CLT).</p></details><details><summary>Como transformar horas em número decimal?</summary><p>Divida os minutos por 60. 8h48 viram 8,8 horas; 7h30 viram 7,5 horas. O valor decimal é o que entra no cálculo de horas extras.</p></details></div>
+<p class="veja"><a href="/horas-extras/">Fez hora extra? Calcule quanto vale</a> · <a href="/dsr/">Calcule o DSR sobre as horas extras</a></p><div class="indice"><section><h2>Outras calculadoras trabalhistas</h2><ul><li><a href="/"><strong>Salário líquido 2026</strong><span>INSS, IRRF e líquido</span></a></li><li><a href="/inss-2026/"><strong>INSS 2026</strong><span>Desconto faixa a faixa</span></a></li><li><a href="/isencao-ir-2026/"><strong>Isenção do IR 2026</strong><span>Quanto a nova lei aumenta seu salário</span></a></li><li><a href="/horas-extras/"><strong>Horas extras</strong><span>50%, 100% ou outro percentual</span></a></li><li><a href="/rescisao/"><strong>Rescisão</strong><span>Verbas da demissão, aviso e multa do FGTS</span></a></li><li><a href="/ferias/"><strong>Férias</strong><span>Com 1/3, abono, INSS e IR</span></a></li><li><a href="/decimo-terceiro/"><strong>13º salário</strong><span>1ª e 2ª parcela com descontos</span></a></li><li><a href="/fgts/"><strong>FGTS</strong><span>Depósitos, saldo e multa</span></a></li><li><a href="/seguro-desemprego/"><strong>Seguro-desemprego 2026</strong><span>Valor e número de parcelas</span></a></li><li><a href="/adicional-noturno/"><strong>Adicional noturno</strong><span>Urbano 20% e rural 25%</span></a></li><li><a href="/hora-extra-noturna/"><strong>Hora extra noturna</strong><span>Adicional noturno + hora extra</span></a></li><li><a href="/dsr/"><strong>DSR sobre horas extras</strong><span>Reflexo no descanso semanal</span></a></li><li><a href="/salario-familia/"><strong>Salário-família 2026</strong><span>R$ 67,54 por filho</span></a></li><li><a href="/plr/"><strong>PLR</strong><span>Imposto da participação nos lucros</span></a></li><li><a href="/inss-autonomo/"><strong>INSS de autônomo e MEI</strong><span>20%, 11% ou DAS do MEI</span></a></li></ul></section></div>
+</main>
+<footer class="rodape"><div class="dentro">
+<span>Conta Certa · Calculadoras e conversores gratuitos. Os cálculos rodam no seu navegador; nada é enviado.</span>
+<span><a href="/sobre/">Sobre</a> · <a href="/privacidade/">Privacidade</a> · <a href="/aviso-legal/">Aviso legal</a></span>
+</div></footer>
+</body>
+</html>

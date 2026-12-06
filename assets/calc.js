@@ -444,6 +444,56 @@
       valorHoraNoturna: r2(hora * (1 + pn)), valorHoraExtraNoturna: r2(valor), total: r2(valor * horas) };
   }
 
+  /* Horas trabalhadas no dia (CLT arts. 58 §1º e 71; Súmula 366 TST). Horários "hh:mm". */
+  function minutos(hhmm) {
+    var m = /^\s*(\d{1,2})[:h](\d{2})\s*$/.exec(String(hhmm || ""));
+    if (!m) return null;
+    var h = +m[1], mi = +m[2];
+    if (h > 23 || mi > 59) return null;
+    return h * 60 + mi;
+  }
+  function duracao(ini, fim) { var d = fim - ini; return d < 0 ? d + 1440 : d; }
+  function lerJornada(txt) {
+    var t = String(txt == null ? "" : txt).trim();
+    if (t === "") return { min: 480, padrao: true };
+    var m = minutos(t);
+    if (m != null) return { min: m };
+    if (/^\d{1,2}$/.test(t) && +t <= 24) return { min: +t * 60 };
+    if (/^\d{3,4}$/.test(t)) { var h = Math.floor(+t / 100), mi = +t % 100; if (h <= 23 && mi <= 59) return { min: h * 60 + mi }; }
+    if (/^\d{1,2}[,.]\d{1,2}$/.test(t)) { var d = parseFloat(t.replace(",", ".")); if (d <= 24) return { min: Math.round(d * 60) }; }
+    return null;
+  }
+  function horasTrabalhadas(opts) {
+    opts = opts || {};
+    var e = minutos(opts.entrada), s = minutos(opts.saida), si = minutos(opts.saidaIntervalo), vi = minutos(opts.voltaIntervalo);
+    var j = lerJornada(opts.jornada);
+    if (e == null || s == null) return { erro: "Informe a entrada e a saída no formato hh:mm." };
+    if (!j) return { erro: "Informe a jornada diária como hh:mm (ex.: 08:48) ou em horas (ex.: 6 ou 8,8)." };
+    if (e === s) return { erro: "Entrada e saída estão iguais. Confira os horários." };
+    var jornada = j.min;
+    var temIntervalo = si != null && vi != null;
+    if ((si != null) !== (vi != null)) return { erro: "Informe o início e o fim do intervalo, ou deixe os dois em branco." };
+    var trab, intervalo = 0;
+    if (temIntervalo) {
+      intervalo = duracao(si, vi);
+      trab = duracao(e, si) + duracao(vi, s);
+      if (duracao(e, si) + intervalo + duracao(vi, s) > 1440) return { erro: "Os horários não formam um único dia de trabalho. Confira a ordem." };
+    } else trab = duracao(e, s);
+    var saldo = trab - jornada;
+    var alertas = [];
+    if (trab > 360 && intervalo < 60) alertas.push("Mais de 6 h de trabalho exige intervalo de pelo menos 1 h (CLT, art. 71).");
+    else if (trab > 240 && intervalo < 15) alertas.push("Acima de 4 h e até 6 h de trabalho, o intervalo mínimo é de 15 min (CLT, art. 71, §1º).");
+    if (intervalo > 120) alertas.push("Intervalo acima de 2 h só vale com acordo escrito ou convenção coletiva (CLT, art. 71).");
+    if (saldo > 120) alertas.push("Mais de 2 h extras no dia só em casos excepcionais (CLT, arts. 59 e 61).");
+    return { trabalhado: trab, intervalo: intervalo, jornada: jornada, jornadaPadrao: !!j.padrao, saldo: saldo, saldoConsiderado: saldo,
+      podeTolerancia: saldo !== 0 && Math.abs(saldo) <= 10, decimal: Math.round(trab / 60 * 100) / 100,
+      saldoDecimal: Math.round(saldo / 60 * 100) / 100, alerta: alertas.join(" ") };
+  }
+  function hhmm(min) {
+    var neg = min < 0, m = Math.abs(Math.round(min));
+    return (neg ? "-" : "") + Math.floor(m / 60) + ":" + String(m % 60).padStart(2, "0");
+  }
+
   return {
     INSS_2026: INSS_2026, TETO_INSS: TETO_INSS, IRRF_2026: IRRF_2026,
     DEDUCAO_DEPENDENTE: DEDUCAO_DEPENDENTE, DESCONTO_SIMPLIFICADO: DESCONTO_SIMPLIFICADO,
@@ -454,6 +504,7 @@
     SD_2026: SD_2026, parcelasSeguro: parcelasSeguro, seguroDesemprego: seguroDesemprego, adicionalNoturno: adicionalNoturno,
     dsrHorasExtras: dsrHorasExtras, SF_2026: SF_2026, salarioFamilia: salarioFamilia,
     PLR_TABELA: PLR_TABELA, impostoPLR: impostoPLR, plr: plr, SALARIO_MINIMO_2026: SALARIO_MINIMO_2026,
-    inssAutonomo: inssAutonomo, horaExtraNoturna: horaExtraNoturna
+    inssAutonomo: inssAutonomo, horaExtraNoturna: horaExtraNoturna,
+    minutos: minutos, lerJornada: lerJornada, horasTrabalhadas: horasTrabalhadas, hhmm: hhmm
   };
 });

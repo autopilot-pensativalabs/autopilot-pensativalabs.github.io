@@ -282,6 +282,27 @@
       });
     },
 
+    ponto: function () {
+      ligar(["entrada", "saidaint", "voltaint", "saida", "jornadadia"], function () {
+        var r = CalcCLT.horasTrabalhadas({ entrada: $("entrada").value, saidaIntervalo: $("saidaint").value,
+          voltaIntervalo: $("voltaint").value, saida: $("saida").value, jornada: $("jornadadia").value });
+        var H = CalcCLT.hhmm, dec = function (v) { return v.toLocaleString("pt-BR", { maximumFractionDigits: 2 }) + " h"; };
+        var linhaH = function (nome, det, val) { return "<tr><td>" + nome + (det ? "<small>" + det + "</small>" : "") + "</td><td class=\"v\">" + val + "</td></tr>"; };
+        if (r.erro) { $("verbas").innerHTML = linhaH(r.erro, "", "—"); $("t-prov").textContent = "—"; $("t-desc").textContent = "—"; $("liquido").textContent = "—"; return; }
+        var saldoTxt = r.saldo > 0 ? "Hora extra" : r.saldo < 0 ? "Falta" : "Sem saldo";
+        var det = r.podeTolerancia ? "Pode não contar se nenhuma marcação passou de 5 min do horário (tolerância da CLT)" : (r.saldo ? dec(Math.abs(r.saldoDecimal)) : "");
+        var rows = linhaH("Horas trabalhadas", dec(r.decimal), H(r.trabalhado)) +
+          linhaH("Intervalo", "", H(r.intervalo)) +
+          linhaH("Jornada contratada", r.jornadaPadrao ? "Campo vazio: usando 8 h" : "", H(r.jornada)) +
+          linhaH(saldoTxt + " no dia", det, H(r.saldo));
+        if (r.alerta) rows += linhaH("Atenção", r.alerta, "—");
+        $("verbas").innerHTML = rows;
+        $("t-prov").textContent = H(r.trabalhado);
+        $("t-desc").textContent = H(r.intervalo);
+        $("liquido").textContent = (r.saldo > 0 ? "+" : "") + H(r.saldo);
+      });
+    },
+
     conversor: function () {
       var cat = document.querySelector("main").dataset.categoria;
       var C = ConvCC.CATEGORIAS[cat];
