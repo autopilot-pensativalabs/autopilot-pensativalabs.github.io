@@ -494,6 +494,30 @@
     return (neg ? "-" : "") + Math.floor(m / 60) + ":" + String(m % 60).padStart(2, "0");
   }
 
+  /* Custo de um funcionário CLT para a empresa (provisões mensais + encargos por regime). */
+  function custoFuncionario(salario, opts) {
+    opts = opts || {};
+    var sal = num(salario), regime = opts.regime || "simples";
+    var rat = num(opts.rat) > 0 ? num(opts.rat) : 0.02, terc = opts.terceiros != null && isFinite(num(opts.terceiros)) ? num(opts.terceiros) : 0.058;
+    // O salário do mês de férias já está no salário mensal; provisiona-se só o 1/3 (12 sal + 13º + 1/3 = 13,33 salários/ano)
+    var p13 = sal / 12, pFerias = sal / 36, base = sal + p13 + pFerias;
+    var aliq = { fgts: 0.08, inss: 0, rat: 0, terceiros: 0 };
+    if (regime === "presumido") { aliq.inss = 0.20; aliq.rat = rat; aliq.terceiros = terc; }
+    else if (regime === "anexo4") { aliq.inss = 0.20; aliq.rat = rat; }
+    else if (regime === "mei") { aliq.inss = 0.03; }
+    var enc = {
+      inss: r2(base * aliq.inss), rat: r2(base * aliq.rat), terceiros: r2(base * aliq.terceiros), fgts: r2(base * aliq.fgts)
+    };
+    if (!(sal > 0)) { sal = 0; p13 = 0; pFerias = 0; base = 0; enc = { inss: 0, rat: 0, terceiros: 0, fgts: 0 }; }
+    var vtGasto = sal ? num(opts.vt) : 0, vtDesconto = Math.min(vtGasto, sal * 0.06), vt = r2(Math.max(0, vtGasto - vtDesconto));
+    var beneficios = sal ? r2(num(opts.beneficios)) : 0;
+    var encargos = r2(enc.inss + enc.rat + enc.terceiros + enc.fgts);
+    var total = r2(sal + r2(p13) + r2(pFerias) + encargos + vt + beneficios);
+    return { salario: sal, provisao13: r2(p13), provisaoFerias: r2(pFerias), base: r2(base), aliquotas: aliq,
+      encargos: enc, totalEncargos: encargos, vt: vt, vtDesconto: r2(vtDesconto), beneficios: beneficios,
+      total: total, anual: r2(total * 12), acimaMinimoMEI: regime === "mei" && sal > SALARIO_MINIMO_2026, percentualSobreSalario: sal ? Math.round((total / sal - 1) * 1000) / 10 : 0 };
+  }
+
   return {
     INSS_2026: INSS_2026, TETO_INSS: TETO_INSS, IRRF_2026: IRRF_2026,
     DEDUCAO_DEPENDENTE: DEDUCAO_DEPENDENTE, DESCONTO_SIMPLIFICADO: DESCONTO_SIMPLIFICADO,
@@ -505,6 +529,7 @@
     dsrHorasExtras: dsrHorasExtras, SF_2026: SF_2026, salarioFamilia: salarioFamilia,
     PLR_TABELA: PLR_TABELA, impostoPLR: impostoPLR, plr: plr, SALARIO_MINIMO_2026: SALARIO_MINIMO_2026,
     inssAutonomo: inssAutonomo, horaExtraNoturna: horaExtraNoturna,
-    minutos: minutos, lerJornada: lerJornada, horasTrabalhadas: horasTrabalhadas, hhmm: hhmm
+    minutos: minutos, lerJornada: lerJornada, horasTrabalhadas: horasTrabalhadas, hhmm: hhmm,
+    custoFuncionario: custoFuncionario
   };
 });

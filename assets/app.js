@@ -282,6 +282,35 @@
       });
     },
 
+    custo: function () {
+      ligar(["bruto", "regime", "rat", "terceiros", "vt", "beneficios"], function () {
+        var regime = $("regime").value, tercTxt = $("terceiros").value.trim();
+        $("campo-rat").hidden = !(regime === "presumido" || regime === "anexo4");
+        $("campo-terc").hidden = regime !== "presumido";
+        var r = CalcCLT.custoFuncionario(lerNumero($("bruto").value), { regime: regime, rat: parseFloat($("rat").value),
+          terceiros: tercTxt === "" ? null : lerNumero(tercTxt) / 100,
+          vt: lerNumero($("vt").value), beneficios: lerNumero($("beneficios").value) });
+        var a = r.aliquotas, rows = linha("Salário", "", r.salario, "prov") +
+          linha("Provisão do 13º", "1/12 do salário", r.provisao13, "desc") +
+          linha("Provisão do 1/3 de férias", "O salário do mês de férias já está no salário mensal", r.provisaoFerias, "desc");
+        if (regime === "simples") rows += "<tr><td>INSS patronal, RAT e terceiros<small>Já pagos na guia do Simples (DAS)</small></td><td class=\"v\">—</td></tr>";
+        if (a.inss) rows += linha("INSS patronal (" + pct(a.inss) + ")", "Sobre salário, 13º e férias", r.encargos.inss, "desc");
+        if (a.rat) rows += linha("RAT (" + pct(a.rat) + ")", "Seguro de acidente de trabalho", r.encargos.rat, "desc");
+        if (a.terceiros) rows += linha("Terceiros (" + pct(a.terceiros) + ")", "Sistema S, salário-educação, Incra", r.encargos.terceiros, "desc");
+        rows += linha("FGTS (8%)", "Sobre salário, 13º e férias", r.encargos.fgts, "desc");
+        if (r.vt) rows += linha("Vale-transporte (parte da empresa)", "Desconto de até 6% do salário: " + brl(r.vtDesconto), r.vt, "desc");
+        if (r.beneficios) rows += linha("Outros benefícios", "", r.beneficios, "desc");
+        $("verbas").innerHTML = rows;
+        $("t-prov").textContent = brl(r.salario);
+        $("t-desc").textContent = brl(r.total - r.salario);
+        $("liquido").textContent = brl(r.total);
+        $("nota-custo").textContent = r.salario
+          ? (r.acimaMinimoMEI ? "Atenção: o empregado do MEI só pode receber 1 salário mínimo (" + brl(CalcCLT.SALARIO_MINIMO_2026) + ") ou o piso da categoria. " : "") +
+            r.percentualSobreSalario.toLocaleString("pt-BR") + "% acima do salário. No ano: " + brl(r.anual) + " (12 salários + 13º + 1/3 de férias, com encargos). Não inclui FAP, desoneração da folha, rescisão nem convenção coletiva."
+          : "Informe o salário.";
+      });
+    },
+
     ponto: function () {
       ligar(["entrada", "saidaint", "voltaint", "saida", "jornadadia"], function () {
         var r = CalcCLT.horasTrabalhadas({ entrada: $("entrada").value, saidaIntervalo: $("saidaint").value,
