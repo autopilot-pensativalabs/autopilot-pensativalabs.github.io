@@ -518,6 +518,19 @@
       total: total, anual: r2(total * 12), acimaMinimoMEI: regime === "mei" && sal > SALARIO_MINIMO_2026, percentualSobreSalario: sal ? Math.round((total / sal - 1) * 1000) / 10 : 0 };
   }
 
+  /* Salário por hora (v6). modo "mensal" (valor = salário) ou "hora" (valor = hora do horista). */
+  function salarioPorHora(valor, horasSemana, modo) {
+    var v = Math.max(0, num(valor)), hsInf = num(horasSemana), hs = hsInf, ajuste = "";
+    if (!(hs >= 1)) { hs = 44; ajuste = "padrao"; }
+    else if (hs > 44) { hs = 44; ajuste = "limite"; }
+    var divisor = hs * 5, salario = modo === "hora" ? r2(v * divisor) : v;
+    var hora = divisor ? salario / divisor : 0;
+    var liq = salario ? salarioLiquido(salario).liquido : 0;
+    return { salario: r2(salario), horasSemana: hs, divisor: divisor, hora: r2(hora), dia: r2(salario / 30),
+      horaLiquida: r2(liq / divisor), liquido: r2(liq), horaExtra50: r2(hora * 1.5), horaExtra100: r2(hora * 2),
+      acimaLimite: ajuste === "limite", ajuste: ajuste, abaixoMinimo: hora > 0 && r2(hora) < r2(SALARIO_MINIMO_2026 / 220) };
+  }
+
   return {
     INSS_2026: INSS_2026, TETO_INSS: TETO_INSS, IRRF_2026: IRRF_2026,
     DEDUCAO_DEPENDENTE: DEDUCAO_DEPENDENTE, DESCONTO_SIMPLIFICADO: DESCONTO_SIMPLIFICADO,
@@ -530,6 +543,6 @@
     PLR_TABELA: PLR_TABELA, impostoPLR: impostoPLR, plr: plr, SALARIO_MINIMO_2026: SALARIO_MINIMO_2026,
     inssAutonomo: inssAutonomo, horaExtraNoturna: horaExtraNoturna,
     minutos: minutos, lerJornada: lerJornada, horasTrabalhadas: horasTrabalhadas, hhmm: hhmm,
-    custoFuncionario: custoFuncionario
+    custoFuncionario: custoFuncionario, salarioPorHora: salarioPorHora
   };
 });

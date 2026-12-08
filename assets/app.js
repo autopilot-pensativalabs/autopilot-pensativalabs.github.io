@@ -311,6 +311,30 @@
       });
     },
 
+    porhora: function () {
+      var NOTA_HORA = "Valores brutos, exceto a hora líquida (sem dependentes nem outros descontos). Adicionais fixos, como noturno e insalubridade, entram na base da hora extra.";
+      ligar(["modo", "bruto", "semana"], function () {
+        var modo = $("modo").value;
+        $("rotulo-valor").textContent = modo === "hora" ? "Valor da hora" : "Salário bruto mensal";
+        $("rotulo-final").textContent = modo === "hora" ? "Salário mensal (média)" : "Salário por hora";
+        var r = CalcCLT.salarioPorHora(lerNumero($("bruto").value), lerNumero($("semana").value), modo);
+        var rows = (modo === "hora" ? linha("Salário mensal (média)", "Hora × " + r.divisor + ", já com o descanso semanal; muda conforme domingos, feriados e faltas", r.salario, "prov")
+            : linha("Hora bruta", "Salário ÷ " + r.divisor, r.hora, "prov")) +
+          linha("Hora líquida (média)", "Após INSS e IR: líquido de " + brl(r.liquido) + " ÷ " + r.divisor + "; horas extras têm desconto maior", r.horaLiquida, "prov") +
+          linha("Valor do dia", "Salário ÷ 30", r.dia, "prov") +
+          linha("Hora extra de 50%", "", r.horaExtra50, "prov") +
+          linha("Hora em dobro (100%)", "Domingo ou feriado trabalhado sem folga (Lei 605, art. 9º) ou se a convenção prever", r.horaExtra100, "prov");
+        $("verbas").innerHTML = rows;
+        $("t-prov").textContent = r.divisor.toLocaleString("pt-BR") + " h/mês";
+        $("t-desc").textContent = brl(r.horaLiquida);
+        $("liquido").textContent = brl(modo === "hora" ? r.salario : r.hora);
+        $("nota-hora").textContent = (r.ajuste === "limite" ? "Usando 44 h: a CLT limita a jornada normal a 44 horas por semana; o que passar disso é hora extra (use a calculadora de horas extras). "
+            : r.ajuste === "padrao" ? "Horas por semana vazias ou inválidas: usando 44 h. " : "") +
+          (r.abaixoMinimo ? "Atenção: hora abaixo do mínimo de R$ 7,37 (salário mínimo de R$ 1.621 ÷ 220). Na jornada parcial vale o mínimo proporcional. " : "") +
+          NOTA_HORA;
+      });
+    },
+
     ponto: function () {
       ligar(["entrada", "saidaint", "voltaint", "saida", "jornadadia"], function () {
         var r = CalcCLT.horasTrabalhadas({ entrada: $("entrada").value, saidaIntervalo: $("saidaint").value,
