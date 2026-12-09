@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculadora de banco de horas — saldo, prazo e valor | Conta Certa</title>
+<meta name="description" content="Calcule o saldo do banco de horas, quanto as horas valem se forem pagas como extras e o prazo para compensar: 6 meses no acordo individual, 1 ano no coletivo.">
+<link rel="canonical" href="https://autopilot-pensativalabs.github.io/banco-de-horas/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Calculadora de banco de horas — saldo, prazo e valor | Conta Certa">
+<meta property="og:description" content="Calcule o saldo do banco de horas, quanto as horas valem se forem pagas como extras e o prazo para compensar: 6 meses no acordo individual, 1 ano no coletivo.">
+<meta property="og:url" content="https://autopilot-pensativalabs.github.io/banco-de-horas/">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="Conta Certa">
+<meta property="og:image" content="https://autopilot-pensativalabs.github.io/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Calculadora de banco de horas — saldo, prazo e valor", "url": "https://autopilot-pensativalabs.github.io/banco-de-horas/", "description": "Calcule o saldo do banco de horas, quanto as horas valem se forem pagas como extras e o prazo para compensar: 6 meses no acordo individual, 1 ano no coletivo.", "applicationCategory": "FinanceApplication", "operatingSystem": "Qualquer navegador", "inLanguage": "pt-BR", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "BRL"}}</script>
+<meta name="theme-color" content="#1d3557">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Como funciona o banco de horas?", "acceptedAnswer": {"@type": "Answer", "text": "As horas trabalhadas a mais em um dia são guardadas e compensadas com folgas ou saídas mais cedo em outro dia, sem pagamento de hora extra. A jornada não pode passar de 10 horas por dia (CLT, art. 59, §2º)."}}, {"@type": "Question", "name": "Qual o prazo para compensar o banco de horas?", "acceptedAnswer": {"@type": "Answer", "text": "Depende do acordo: até 6 meses no acordo individual escrito (art. 59, §5º), até 1 ano no acordo ou convenção coletiva (§2º) e no mesmo mês no acordo individual de compensação mensal (§6º)."}}, {"@type": "Question", "name": "O que acontece se as horas não forem compensadas no prazo?", "acceptedAnswer": {"@type": "Answer", "text": "Em regra, as horas que sobrarem devem ser pagas como horas extras, com adicional de pelo menos 50% (CLT, art. 59, §2º, e Súmula 85 do TST). A calculadora mostra quanto o saldo vale nesse caso."}}, {"@type": "Question", "name": "Como digitar as horas?", "acceptedAnswer": {"@type": "Answer", "text": "Use horas:minutos, como 35:30 para trinta e cinco horas e meia. Também vale 35,5. Não use 35,30, que é ambíguo."}}, {"@type": "Question", "name": "E se eu sair da empresa com saldo positivo?", "acceptedAnswer": {"@type": "Answer", "text": "Na rescisão, as horas não compensadas são pagas como extras, calculadas sobre o salário da data da rescisão (CLT, art. 59, §3º)."}}, {"@type": "Question", "name": "A empresa pode descontar horas negativas na rescisão?", "acceptedAnswer": {"@type": "Answer", "text": "Só se o acordo previr, e o tema é discutido na Justiça: há decisões que não permitem o desconto quando a falta de compensação foi por decisão da empresa. A calculadora mostra o valor das horas devidas, sem adicional, apenas como referência."}}]}</script>
+<script src="/assets/calc.js" defer></script><script src="/assets/conv.js" defer></script><script src="/assets/app.js" defer></script>
+</head>
+<body>
+<header class="topo"><div class="dentro">
+<a class="marca" href="/"><span class="selo" aria-hidden="true">C</span>Conta Certa</a>
+<nav class="nav" aria-label="Ferramentas"><a href="/">Salário líquido</a><a href="/rescisao/">Rescisão</a><a href="/ferias/">Férias</a><a href="/decimo-terceiro/">13º</a><a href="/calculadoras/">Todas</a><a href="/conversores/">Conversores</a></nav>
+</div></header>
+<main data-ferramenta="banco">
+<h1>Calculadora de banco de horas</h1>
+<p class="sub">Some as horas a mais e a menos, veja o saldo do banco de horas, quanto ele vale se for pago como hora extra e até quando a empresa tem para compensar.</p>
+<div class="calc">
+<form class="form" onsubmit="return false">
+<div class="campo"><label for="bruto">Salário bruto mensal</label><div class="prefixo"><span>R$</span><input id="bruto" inputmode="decimal" autocomplete="off" value="3.000,00"></div></div>
+<div class="linha2"><div class="campo"><label for="credito">Horas a mais<span class="dica">Ex.: 20:00 ou 20,5</span></label><input id="credito" inputmode="text" autocomplete="off" value="20:00"></div><div class="campo"><label for="debito">Horas a menos<span class="dica">Atrasos, saídas cedo, folgas</span></label><input id="debito" inputmode="text" autocomplete="off" value="5:30"></div></div>
+<div class="linha2"><div class="campo"><label for="semana">Horas por semana<span class="dica">De 1 a 44</span></label><input id="semana" inputmode="decimal" autocomplete="off" value="44"></div><div class="campo"><label for="adicional">Adicional da hora extra</label><select id="adicional"><option value="0.5">50%</option><option value="0.6">60%</option><option value="0.7">70%</option><option value="0.75">75%</option><option value="1">100%</option></select></div></div>
+<div class="campo"><label for="acordo">Tipo de acordo</label><select id="acordo"><option value="individual">Acordo individual escrito (até 6 meses)</option><option value="coletivo">Acordo ou convenção coletiva (até 1 ano)</option><option value="mensal">Compensação no mesmo mês</option></select></div>
+<div class="campo"><label for="inicio">Início do período atual do acordo<span class="dica">Opcional: para ver o prazo</span></label><input id="inicio" type="date" value=""></div>
+</form>
+<section class="holerite" aria-label="Resultado">
+<div class="hol-topo"><strong>Banco de horas</strong><span>Saldo atual</span></div>
+<table class="verbas"><thead><tr><th>Item</th><th class="v">Valor</th></tr></thead><tbody id="verbas"></tbody></table>
+<div class="totais"><div>Horas a mais<b id="t-prov">—</b></div><div>Horas a menos<b id="t-desc">—</b></div></div>
+<div class="liquido"><span><span id="rotulo-final">Saldo</span></span><output id="liquido">—</output></div>
+<p class="nota"><span id="nota-banco">Valores brutos. Para o valor da hora, use o salário com os adicionais fixos (noturno, insalubridade); o reflexo no descanso semanal não está incluído. Confira o tipo de acordo e o adicional na sua convenção coletiva.</span></p>
+</section>
+</div>
+<div class="texto"><h2>Prazos do banco de horas</h2>
+<div class="rolagem"><table class="tabela"><thead><tr><th>Tipo de acordo</th><th>Prazo para compensar</th><th>Base legal</th></tr></thead><tbody>
+<tr><td>Acordo individual escrito</td><td>até 6 meses</td><td>CLT, art. 59, §5º</td></tr>
+<tr><td>Acordo ou convenção coletiva</td><td>até 1 ano</td><td>CLT, art. 59, §2º</td></tr>
+<tr><td>Acordo individual, tácito ou escrito</td><td>no mesmo mês</td><td>CLT, art. 59, §6º</td></tr>
+</tbody></table></div>
+<p class="fonte">Fontes: CLT, art. 59 (redação da Lei 13.467/2017), Súmula 85 do TST, Constituição Federal, art. 7º, XVI (adicional mínimo de 50%) e Código Civil, art. 132 (sem dia correspondente, o prazo vence no dia seguinte: 31/08 + 6 meses = 01/03). Valor da hora = salário ÷ (horas semanais × 5).</p>
+<p>A lei não diz se o prazo conta do início do período ou de cada hora feita: quem define é o acordo. Se o acordo não definir, considere o prazo a partir de cada hora. Na compensação mensal, as horas precisam ser compensadas no mesmo mês em que foram feitas.</p>
+<p>Exemplo: salário de R$ 3.000, 44 horas por semana, 20 horas a mais e 5h30 a menos. Saldo: 14h30. A hora vale R$ 13,64; se o saldo for pago como hora extra de 50%, são 14,5 × R$ 13,64 × 1,5 = R$ 296,59.</p>
+<p class="aviso">Estimativa para fins informativos, com base na CLT. Pode haver diferença de centavos por arredondamento. Acordos e convenções coletivas podem ter regras próprias. Não substitui a orientação de um advogado ou contador.</p><h2>Perguntas frequentes</h2><details><summary>Como funciona o banco de horas?</summary><p>As horas trabalhadas a mais em um dia são guardadas e compensadas com folgas ou saídas mais cedo em outro dia, sem pagamento de hora extra. A jornada não pode passar de 10 horas por dia (CLT, art. 59, §2º).</p></details><details><summary>Qual o prazo para compensar o banco de horas?</summary><p>Depende do acordo: até 6 meses no acordo individual escrito (art. 59, §5º), até 1 ano no acordo ou convenção coletiva (§2º) e no mesmo mês no acordo individual de compensação mensal (§6º).</p></details><details><summary>O que acontece se as horas não forem compensadas no prazo?</summary><p>Em regra, as horas que sobrarem devem ser pagas como horas extras, com adicional de pelo menos 50% (CLT, art. 59, §2º, e Súmula 85 do TST). A calculadora mostra quanto o saldo vale nesse caso.</p></details><details><summary>Como digitar as horas?</summary><p>Use horas:minutos, como 35:30 para trinta e cinco horas e meia. Também vale 35,5. Não use 35,30, que é ambíguo.</p></details><details><summary>E se eu sair da empresa com saldo positivo?</summary><p>Na rescisão, as horas não compensadas são pagas como extras, calculadas sobre o salário da data da rescisão (CLT, art. 59, §3º).</p></details><details><summary>A empresa pode descontar horas negativas na rescisão?</summary><p>Só se o acordo previr, e o tema é discutido na Justiça: há decisões que não permitem o desconto quando a falta de compensação foi por decisão da empresa. A calculadora mostra o valor das horas devidas, sem adicional, apenas como referência.</p></details></div>
+<p class="veja"><a href="/horas-trabalhadas/">Confira as horas do dia pelo ponto</a> · <a href="/horas-extras/">Calcule as horas extras pagas no mês</a></p><div class="indice"><section><h2>Outras calculadoras trabalhistas</h2><ul><li><a href="/"><strong>Salário líquido 2026</strong><span>INSS, IRRF e líquido</span></a></li><li><a href="/inss-2026/"><strong>INSS 2026</strong><span>Desconto faixa a faixa</span></a></li><li><a href="/isencao-ir-2026/"><strong>Isenção do IR 2026</strong><span>Quanto a nova lei aumenta seu salário</span></a></li><li><a href="/horas-extras/"><strong>Horas extras</strong><span>50%, 100% ou outro percentual</span></a></li><li><a href="/rescisao/"><strong>Rescisão</strong><span>Verbas da demissão, aviso e multa do FGTS</span></a></li><li><a href="/ferias/"><strong>Férias</strong><span>Com 1/3, abono, INSS e IR</span></a></li><li><a href="/decimo-terceiro/"><strong>13º salário</strong><span>1ª e 2ª parcela com descontos</span></a></li><li><a href="/fgts/"><strong>FGTS</strong><span>Depósitos, saldo e multa</span></a></li><li><a href="/seguro-desemprego/"><strong>Seguro-desemprego 2026</strong><span>Valor e número de parcelas</span></a></li><li><a href="/adicional-noturno/"><strong>Adicional noturno</strong><span>Urbano 20% e rural 25%</span></a></li><li><a href="/hora-extra-noturna/"><strong>Hora extra noturna</strong><span>Adicional noturno + hora extra</span></a></li><li><a href="/dsr/"><strong>DSR sobre horas extras</strong><span>Reflexo no descanso semanal</span></a></li><li><a href="/horas-trabalhadas/"><strong>Horas trabalhadas</strong><span>Ponto do dia, extra e falta</span></a></li><li><a href="/salario-familia/"><strong>Salário-família 2026</strong><span>R$ 67,54 por filho</span></a></li><li><a href="/plr/"><strong>PLR</strong><span>Imposto da participação nos lucros</span></a></li><li><a href="/inss-autonomo/"><strong>INSS de autônomo e MEI</strong><span>20%, 11% ou DAS do MEI</span></a></li><li><a href="/custo-funcionario/"><strong>Custo de funcionário</strong><span>Quanto a empresa gasta por mês</span></a></li><li><a href="/salario-por-hora/"><strong>Salário por hora</strong><span>Quanto vale sua hora, bruta e líquida</span></a></li></ul></section></div>
+</main>
+<footer class="rodape"><div class="dentro">
+<span>Conta Certa · Calculadoras e conversores gratuitos. Os cálculos rodam no seu navegador; nada é enviado.</span>
+<span><a href="/sobre/">Sobre</a> · <a href="/privacidade/">Privacidade</a> · <a href="/aviso-legal/">Aviso legal</a></span>
+</div></footer>
+</body>
+</html>

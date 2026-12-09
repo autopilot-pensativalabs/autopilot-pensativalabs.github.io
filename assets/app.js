@@ -335,6 +335,27 @@
       });
     },
 
+    banco: function () {
+      ligar(["bruto", "credito", "debito", "semana", "adicional", "acordo", "inicio"], function () {
+        var r = CalcCLT.bancoHoras({ salario: lerNumero($("bruto").value), credito: $("credito").value, debito: $("debito").value,
+          horasSemana: lerNumero($("semana").value), adicional: parseFloat($("adicional").value), acordo: $("acordo").value, inicio: $("inicio").value });
+        var H = CalcCLT.hhmm, linhaH = function (nome, det, val) { return "<tr><td>" + nome + (det ? "<small>" + det + "</small>" : "") + "</td><td class=\"v\">" + val + "</td></tr>"; };
+        if (r.erro) { $("verbas").innerHTML = linhaH(r.erro, "", "—"); $("t-prov").textContent = "—"; $("t-desc").textContent = "—"; $("liquido").textContent = "—"; return; }
+        var rows = linhaH("Saldo do banco", r.saldo > 0 ? "A empresa deve compensar com folgas" : r.saldo < 0 ? "Saldo negativo: horas a compensar" : "Banco zerado", H(r.saldo)) +
+          linha("Valor da hora", "Salário ÷ " + r.divisor + (r.ajuste === "limite" ? " (acima de 44 h: usando 44 h)" : r.ajuste === "padrao" ? " (horas por semana inválidas ou vazias: usando 44 h)" : ""), r.hora, "prov");
+        if (r.saldo > 0) rows += linha("Se for pago como hora extra", (r.saldo / 60).toLocaleString("pt-BR", { maximumFractionDigits: 2 }) + " h × hora + " + pct(r.adicional), r.valorSaldo, "prov");
+        if (r.saldo < 0) rows += linha("Valor das horas devidas", "Sem adicional. Desconto na rescisão só se o acordo previr, e é contestado na Justiça", r.valorDevido, "desc");
+        if (r.prazo) {
+          var p = r.prazo.split("-").reverse().join("/");
+          rows += linhaH("Prazo para compensar", r.vencido ? (r.saldo > 0 ? "Venceu: em regra, as horas a mais não compensadas devem ser pagas como extras (art. 59, §2º)" : r.saldo < 0 ? "Venceu: horas a menos não compensadas no prazo, em geral, não podem mais ser cobradas; confira o acordo" : "Período encerrado") : r.diasRestantes === 0 ? "Vence hoje" : "Faltam " + r.diasRestantes + " dias", p);
+        }
+        $("verbas").innerHTML = rows;
+        $("t-prov").textContent = H(r.credito);
+        $("t-desc").textContent = H(r.debito);
+        $("liquido").textContent = H(r.saldo);
+      });
+    },
+
     ponto: function () {
       ligar(["entrada", "saidaint", "voltaint", "saida", "jornadadia"], function () {
         var r = CalcCLT.horasTrabalhadas({ entrada: $("entrada").value, saidaIntervalo: $("saidaint").value,

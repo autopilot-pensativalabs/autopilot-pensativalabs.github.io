@@ -531,6 +531,40 @@
       acimaLimite: ajuste === "limite", ajuste: ajuste, abaixoMinimo: hora > 0 && r2(hora) < r2(SALARIO_MINIMO_2026 / 220) };
   }
 
+  /* Banco de horas (v7). Durações: "35:30", "35h30", "35", "35,5"; vazio = 0. */
+  function lerDuracao(txt) {
+    var t = String(txt == null ? "" : txt).trim().replace(/\s+/g, "");
+    if (t === "") return 0;
+    var m = /^(\d{1,4})[:h](\d{2})m?(in)?$/i.exec(t);
+    if (m) return +m[2] <= 59 ? +m[1] * 60 + +m[2] : null;
+    m = /^(\d{1,4})h?$/i.exec(t) || /^(\d{1,4})[,.](\d)h?$/i.exec(t);
+    if (m) return Math.round(parseFloat(m[1] + "." + (m[2] || "0")) * 60);
+    return null;
+  }
+  function bancoHoras(opts) {
+    opts = opts || {};
+    var cred = lerDuracao(opts.credito), deb = lerDuracao(opts.debito);
+    var msg = function (nome, txt) { return /^\s*-/.test(String(txt)) ? nome + ": informe o número sem sinal de menos." : nome + ": use horas:minutos, por exemplo 12:30 (ou 12,5 para doze horas e meia)."; };
+    if (cred == null) return { erro: msg("Horas a mais", opts.credito) };
+    if (deb == null) return { erro: msg("Horas a menos", opts.debito) };
+    var sal = Math.max(0, num(opts.salario)), hs = num(opts.horasSemana);
+    var ajuste = "";
+    if (!(hs >= 1)) { hs = 44; ajuste = "padrao"; } else if (hs > 44) { hs = 44; ajuste = "limite"; }
+    var divisor = hs * 5, hora = sal / divisor, adic = opts.adicional != null && num(opts.adicional) >= 0.5 ? num(opts.adicional) : 0.5;
+    var saldo = cred - deb, h = Math.abs(saldo) / 60;
+    var r = { credito: cred, debito: deb, saldo: saldo, divisor: divisor, hora: r2(hora), adicional: adic, ajuste: ajuste,
+      valorSaldo: saldo > 0 ? r2(h * hora * (1 + adic)) : 0, valorDevido: saldo < 0 ? r2(h * hora) : 0 };
+    var ini = data(opts.inicio), acordo = opts.acordo || "individual";
+    if (ini) {
+      var prazo = acordo === "coletivo" ? somaMeses(ini, 12) : acordo === "mensal" ? new Date(Date.UTC(ini.getUTCFullYear(), ini.getUTCMonth() + 1, 0)) : somaMeses(ini, 6);
+      var agora = new Date(), hoje = data(opts.hoje) || new Date(Date.UTC(agora.getFullYear(), agora.getMonth(), agora.getDate()));
+      r.prazo = prazo.toISOString().slice(0, 10);
+      r.diasRestantes = Math.round((prazo - hoje) / DIA);
+      r.vencido = hoje > prazo;
+    }
+    return r;
+  }
+
   return {
     INSS_2026: INSS_2026, TETO_INSS: TETO_INSS, IRRF_2026: IRRF_2026,
     DEDUCAO_DEPENDENTE: DEDUCAO_DEPENDENTE, DESCONTO_SIMPLIFICADO: DESCONTO_SIMPLIFICADO,
@@ -543,6 +577,6 @@
     PLR_TABELA: PLR_TABELA, impostoPLR: impostoPLR, plr: plr, SALARIO_MINIMO_2026: SALARIO_MINIMO_2026,
     inssAutonomo: inssAutonomo, horaExtraNoturna: horaExtraNoturna,
     minutos: minutos, lerJornada: lerJornada, horasTrabalhadas: horasTrabalhadas, hhmm: hhmm,
-    custoFuncionario: custoFuncionario, salarioPorHora: salarioPorHora
+    custoFuncionario: custoFuncionario, salarioPorHora: salarioPorHora, lerDuracao: lerDuracao, bancoHoras: bancoHoras
   };
 });
