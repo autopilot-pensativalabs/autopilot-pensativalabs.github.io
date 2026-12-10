@@ -356,6 +356,36 @@
       });
     },
 
+    aviso: function () {
+      ligar(["admissao", "dataaviso", "bruto", "quem", "forma"], function () {
+        var pedido = $("quem").value === "pedido", op = $("forma").options;
+        op[0].textContent = pedido ? "Não vou cumprir" : "Indenizado (sem trabalhar)";
+        op[1].textContent = pedido ? "Vou cumprir (trabalhar)" : "Trabalhado";
+        var r = CalcCLT.avisoPrevio({ admissao: $("admissao").value, dataAviso: $("dataaviso").value, salario: lerNumero($("bruto").value),
+          quem: $("quem").value, forma: $("forma").value });
+        var txt = function (nome, det, val) { return "<tr><td>" + nome + (det ? "<small>" + det + "</small>" : "") + "</td><td class=\"v\">" + val + "</td></tr>"; };
+        if (r.erro) { $("verbas").innerHTML = txt(r.erro, "", "—"); $("t-prov").textContent = "—"; $("t-desc").textContent = "—"; $("liquido").textContent = "—"; return; }
+        var fim = r.fim.split("-").reverse().join("/");
+        var rows = txt("Dias de aviso", r.quem === "pedido" ? "Pedido de demissão: 30 dias" : "30 + 3 × " + r.anos + (r.anos === 1 ? " ano" : " anos") + (r.teto ? " (máximo de 90)" : ""), r.dias + " dias") +
+          (r.naoCumpre ? txt("Saída", "Sem cumprir o aviso, o contrato termina na data do aviso", fim)
+            : txt("Último dia do aviso", r.forma === "indenizado" ? "Data de saída na carteira (projeção do aviso)" : "Último dia de trabalho", fim));
+        if (r.quem === "acordo" && r.forma === "indenizado") rows += txt("Dias pagos no acordo", "Metade do aviso (CLT, art. 484-A)", String(r.diasPagos).replace(".", ",") + " dias");
+        if (!r.naoCumpre) rows += linha(r.forma === "indenizado" ? "Valor do aviso indenizado" : "Salário dos dias de aviso", "Salário ÷ 30 × " + String(r.diasPagos).replace(".", ","), r.valor, "prov");
+        if (r.reducao) rows += txt("Redução de jornada", "Você escolhe: sair 2 horas mais cedo por dia ou faltar 7 dias corridos (fixos, mesmo com aviso maior), sem desconto", "—");
+        if (r.naoCumpre) rows += linha("Desconto se não cumprir", "A empresa pode descontar o salário dos dias não trabalhados, ou dispensar você do aviso", r.descontoNaoCumprido, "desc");
+        $("verbas").innerHTML = rows;
+        $("t-prov").textContent = r.anos + (r.anos === 1 ? " ano" : " anos");
+        $("t-desc").textContent = fim;
+        $("liquido").textContent = brl(r.valor);
+        var nota = !lerNumero($("bruto").value) ? "Informe o salário para ver o valor. "
+          : r.naoCumpre ? "Quem pede demissão e não cumpre o aviso não recebe valor de aviso. "
+          : r.forma === "indenizado" ? "Sobre o aviso indenizado incide FGTS, mas não INSS nem imposto de renda. O aviso indenizado conta como tempo de serviço: entra no 13º, nas férias e no FGTS até " + fim + ". "
+          : "Sobre o salário dos dias de aviso trabalhado incidem INSS, IR e FGTS normalmente. ";
+        if (r.quem === "acordo") nota += r.forma === "indenizado" ? "No acordo, contar a projeção pelo prazo inteiro é um entendimento comum, não regra expressa da lei. " : "No acordo, a lei não trata da redução de jornada no aviso trabalhado. ";
+        $("nota-aviso").textContent = nota + "Use o salário com a média de horas extras e outras variáveis.";
+      });
+    },
+
     ponto: function () {
       ligar(["entrada", "saidaint", "voltaint", "saida", "jornadadia"], function () {
         var r = CalcCLT.horasTrabalhadas({ entrada: $("entrada").value, saidaIntervalo: $("saidaint").value,

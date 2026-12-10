@@ -565,6 +565,23 @@
     return r;
   }
 
+  /* Aviso prévio (v8). opts: { admissao, dataAviso, salario, quem: "empresa"|"pedido"|"acordo", forma: "indenizado"|"trabalhado" } */
+  function avisoPrevio(opts) {
+    opts = opts || {};
+    var adm = data(opts.admissao), av = data(opts.dataAviso);
+    var real = function (d, txt) { return d && d.toISOString().slice(0, 10) === String(txt); };
+    if (!real(adm, opts.admissao) || !real(av, opts.dataAviso) || av < adm) return { erro: "Informe a data de admissão e a data do aviso (datas válidas, aviso igual ou posterior à admissão)." };
+    var quem = opts.quem || "empresa", forma = opts.forma || "indenizado", s = Math.max(0, num(opts.salario));
+    var anos = anosCompletos(adm, av), dias = quem === "pedido" ? 30 : diasAviso(anos);
+    /* Pedido de demissão sem cumprir: nada a receber, sem projeção; a empresa pode descontar o salário dos dias (art. 487, §2º). */
+    var naoCumpre = quem === "pedido" && forma !== "trabalhado";
+    var diasPagos = naoCumpre ? 0 : quem === "acordo" && forma === "indenizado" ? dias / 2 : dias;
+    var fim = naoCumpre ? av : somaDias(av, dias);
+    return { anos: anos, dias: dias, diasPagos: diasPagos, fim: fim.toISOString().slice(0, 10), naoCumpre: naoCumpre,
+      valor: r2(s / 30 * diasPagos), descontoNaoCumprido: naoCumpre ? r2(s) : 0,
+      reducao: forma === "trabalhado" && quem === "empresa", quem: quem, forma: forma, teto: dias === 90 };
+  }
+
   return {
     INSS_2026: INSS_2026, TETO_INSS: TETO_INSS, IRRF_2026: IRRF_2026,
     DEDUCAO_DEPENDENTE: DEDUCAO_DEPENDENTE, DESCONTO_SIMPLIFICADO: DESCONTO_SIMPLIFICADO,
@@ -577,6 +594,6 @@
     PLR_TABELA: PLR_TABELA, impostoPLR: impostoPLR, plr: plr, SALARIO_MINIMO_2026: SALARIO_MINIMO_2026,
     inssAutonomo: inssAutonomo, horaExtraNoturna: horaExtraNoturna,
     minutos: minutos, lerJornada: lerJornada, horasTrabalhadas: horasTrabalhadas, hhmm: hhmm,
-    custoFuncionario: custoFuncionario, salarioPorHora: salarioPorHora, lerDuracao: lerDuracao, bancoHoras: bancoHoras
+    custoFuncionario: custoFuncionario, salarioPorHora: salarioPorHora, lerDuracao: lerDuracao, bancoHoras: bancoHoras, avisoPrevio: avisoPrevio
   };
 });
