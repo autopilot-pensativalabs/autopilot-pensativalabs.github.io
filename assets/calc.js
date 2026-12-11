@@ -582,6 +582,21 @@
       reducao: forma === "trabalhado" && quem === "empresa", quem: quem, forma: forma, teto: dias === 90 };
   }
 
+  /* Insalubridade e periculosidade (v9). tipo: "ins10"|"ins20"|"ins40"|"peri"|"comparar:ins40" etc. */
+  var GRAUS_INSALUBRIDADE = { minimo: 0.10, medio: 0.20, maximo: 0.40 };
+  function adicionalRisco(salario, opts) {
+    opts = opts || {};
+    var s = Math.max(0, num(salario)), base = num(opts.baseInsalubridade) > 0 ? num(opts.baseInsalubridade) : SALARIO_MINIMO_2026;
+    var grau = GRAUS_INSALUBRIDADE[opts.grau] != null ? opts.grau : "medio";
+    var ins = r2(base * GRAUS_INSALUBRIDADE[grau]), peri = r2(s * 0.30);
+    var modo = opts.modo || "insalubridade";
+    var escolhido = modo === "periculosidade" ? "periculosidade" : modo === "insalubridade" ? "insalubridade" : (peri >= ins ? "periculosidade" : "insalubridade");
+    var adicional = escolhido === "periculosidade" ? peri : ins;
+    return { salario: s, baseInsalubridade: base, grau: grau, percentualInsalubridade: GRAUS_INSALUBRIDADE[grau],
+      insalubridade: ins, periculosidade: peri, modo: modo, escolhido: escolhido, adicional: adicional,
+      total: r2(s + adicional), empate: modo === "comparar" && peri === ins, baseConvencao: num(opts.baseInsalubridade) > 0 };
+  }
+
   return {
     INSS_2026: INSS_2026, TETO_INSS: TETO_INSS, IRRF_2026: IRRF_2026,
     DEDUCAO_DEPENDENTE: DEDUCAO_DEPENDENTE, DESCONTO_SIMPLIFICADO: DESCONTO_SIMPLIFICADO,
@@ -594,6 +609,6 @@
     PLR_TABELA: PLR_TABELA, impostoPLR: impostoPLR, plr: plr, SALARIO_MINIMO_2026: SALARIO_MINIMO_2026,
     inssAutonomo: inssAutonomo, horaExtraNoturna: horaExtraNoturna,
     minutos: minutos, lerJornada: lerJornada, horasTrabalhadas: horasTrabalhadas, hhmm: hhmm,
-    custoFuncionario: custoFuncionario, salarioPorHora: salarioPorHora, lerDuracao: lerDuracao, bancoHoras: bancoHoras, avisoPrevio: avisoPrevio
+    custoFuncionario: custoFuncionario, salarioPorHora: salarioPorHora, lerDuracao: lerDuracao, bancoHoras: bancoHoras, avisoPrevio: avisoPrevio, adicionalRisco: adicionalRisco
   };
 });

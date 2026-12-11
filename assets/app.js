@@ -386,6 +386,32 @@
       });
     },
 
+    risco: function () {
+      ligar(["bruto", "modo", "grau", "baseins"], function () {
+        var modo = $("modo").value;
+        $("campo-grau").hidden = modo === "periculosidade";
+        $("campo-base").hidden = modo === "periculosidade";
+        var r = CalcCLT.adicionalRisco(lerNumero($("bruto").value), { modo: modo, grau: $("grau").value, baseInsalubridade: lerNumero($("baseins").value) });
+        var detIns = pct(r.percentualInsalubridade) + " de " + brl(r.baseInsalubridade) + (r.baseConvencao ? " (base da convenção)" : " (salário mínimo 2026)");
+        var rows = linha("Salário-base", "", r.salario, "prov");
+        if (modo === "comparar") {
+          rows += linha("Insalubridade" + (r.escolhido === "insalubridade" && !r.empate ? " ← maior" : ""), detIns, r.insalubridade, "prov") +
+            linha("Periculosidade" + (r.escolhido === "periculosidade" && !r.empate ? " ← maior" : ""), "30% do salário-base", r.periculosidade, "prov");
+        } else if (modo === "periculosidade") rows += linha("Periculosidade", "30% do salário-base", r.periculosidade, "prov");
+        else rows += linha("Insalubridade", detIns, r.insalubridade, "prov");
+        $("verbas").innerHTML = rows;
+        $("t-prov").textContent = brl(r.salario);
+        $("t-desc").textContent = brl(r.adicional);
+        $("liquido").textContent = brl(r.total);
+        var semSal = !r.salario && modo !== "insalubridade";
+        if (semSal) { $("t-desc").textContent = "—"; $("liquido").textContent = "—"; }
+        $("nota-risco").textContent = (semSal ? "Informe o salário-base. "
+            : modo === "comparar" ? (r.empate ? "Os dois dão o mesmo valor. " : "Não se acumulam: vale o maior, " + r.escolhido + ". ") : "") +
+          (r.baseConvencao && r.baseInsalubridade < CalcCLT.SALARIO_MINIMO_2026 && modo !== "periculosidade" ? "Atenção: a base informada é menor que o salário mínimo; confira a convenção. " : "") +
+          "Valor bruto: INSS e IR incidem sobre o adicional, que também entra nas horas extras, 13º, férias e FGTS. O direito e o grau dependem de laudo técnico (NR-15 e NR-16).";
+      });
+    },
+
     ponto: function () {
       ligar(["entrada", "saidaint", "voltaint", "saida", "jornadadia"], function () {
         var r = CalcCLT.horasTrabalhadas({ entrada: $("entrada").value, saidaIntervalo: $("saidaint").value,
