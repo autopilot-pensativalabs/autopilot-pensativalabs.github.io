@@ -119,6 +119,50 @@
       ligar(["bruto", "motivo", "admissao", "saida", "aviso", "vencidas", "adiant13", "saldofgts"], atualizar);
     },
 
+    domestica: function () {
+      function atualizar() {
+        var motivo = $("motivo").value;
+        var selAviso = $("aviso");
+        var opcoes = motivo === "pedido" ? [["cumprido", "Cumprido (trabalhado)"], ["nao_cumprido", "Não cumprido (descontado)"]]
+          : motivo === "justa" ? [] : [["indenizado", "Indenizado (pago sem trabalhar)"], ["trabalhado", "Trabalhado"]];
+        var atual = selAviso.value;
+        var chave = opcoes.map(function (o) { return o[0]; }).join();
+        if (selAviso.dataset.chave !== chave) {
+          selAviso.innerHTML = opcoes.map(function (o) { return "<option value=\"" + o[0] + "\">" + o[1] + "</option>"; }).join("");
+          selAviso.dataset.chave = chave;
+          if (chave.indexOf(atual) >= 0 && atual) selAviso.value = atual;
+        }
+        $("campo-aviso").hidden = motivo === "justa";
+        var r = CalcCLT.rescisaoDomestica(lerNumero($("bruto").value), {
+          motivo: motivo, admissao: $("admissao").value, saida: $("saida").value, aviso: selAviso.value,
+          feriasVencidas: lerNumero($("vencidas").value), saldoFundo: $("saldofundo").value.trim() === "" ? null : lerNumero($("saldofundo").value),
+          adiantamento13: lerNumero($("adiant13").value)
+        });
+        if (r.erro) {
+          $("verbas").innerHTML = "<tr><td colspan=\"2\">" + r.erro + "</td></tr>";
+          $("t-prov").textContent = "—"; $("t-desc").textContent = "—"; $("liquido").textContent = "—";
+          $("info").textContent = ""; $("rotulo-final").textContent = "Total a receber";
+          return;
+        }
+        var rows = r.verbas.map(function (v) { return linha(v.nome, v.detalhe, v.valor, "prov"); }).join("") +
+          r.descontos.map(function (v) { return linha(v.nome, v.detalhe, v.valor, "desc"); }).join("");
+        var origem = (r.fundoEstimado ? "Estimativa de " + r.mesesFundo + " mês(es) de depósitos" + (r.mesesFundo && CalcCLT.data($("admissao").value) < CalcCLT.data("2015-10-01") ? ", só desde 10/2015" : "") : "Saldo informado") + " + 3,2% das verbas da rescisão";
+        if (r.recebeFundo) rows += linha("Fundo de 3,2% (no lugar da multa)", origem + ". Sacado com o FGTS", r.fundo, "prov");
+        $("verbas").innerHTML = rows;
+        $("t-prov").textContent = brl(r.proventos);
+        $("t-desc").textContent = brl(r.totalDescontos);
+        $("liquido").textContent = brl(r.total);
+        $("rotulo-final").textContent = r.recebeFundo ? "Total com o fundo de 3,2%" : "Total a receber";
+        var avisoTxt = motivo === "pedido" ? " · aviso de 30 dias" : motivo === "justa" ? " · sem aviso prévio" : " · aviso de " + r.diasAviso + " dias";
+        var fundoTxt = r.recebeFundo ? " Pode sacar o FGTS e o fundo de 3,2%." : " Não saca o FGTS; o fundo de 3,2% (" + brl(r.fundo) + (r.fundoEstimado ? ", estimado" : "") + ") volta para o empregador.";
+        var seguroTxt = motivo !== "sem_justa" ? " Sem seguro-desemprego." : r.seguro ? " Seguro-desemprego: até 3 parcelas de " + brl(r.valorSeguro) + "."
+          : " Seguro-desemprego: exige 15 meses como doméstica nos últimos 24 (este contrato tem " + r.mesesTrabalhados + " meses; outros empregos domésticos também contam).";
+        $("info").textContent = r.anos + " ano(s) completo(s) de trabalho" + avisoTxt +
+          (r.diasIndenizados ? " · contrato projetado até " + r.fimProjetado.split("-").reverse().join("/") : "") + "." + fundoTxt + seguroTxt;
+      }
+      ligar(["bruto", "motivo", "admissao", "saida", "aviso", "vencidas", "adiant13", "saldofundo"], atualizar);
+    },
+
     ferias: function () {
       ligar(["bruto", "media", "dias", "vender", "dependentes"], function () {
         var r = CalcCLT.ferias(lerNumero($("bruto").value), {

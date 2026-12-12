@@ -597,6 +597,52 @@
       total: r2(s + adicional), empate: modo === "comparar" && peri === ins, baseConvencao: num(opts.baseInsalubridade) > 0 };
   }
 
+  /* Rescisão de empregada doméstica (LC 150/2015). opts: como rescisao (motivo sem_justa|pedido|justa) + saldoFundo (3,2%). */
+  function rescisaoDomestica(salario, opts) {
+    opts = opts || {};
+    var motivo = ["sem_justa", "pedido", "justa"].indexOf(opts.motivo) >= 0 ? opts.motivo : "sem_justa";
+    var o = {}; for (var k in opts) o[k] = opts[k];
+    o.motivo = motivo; o.saldoFgts = 0;
+    if (!(num(salario) > 0)) return { erro: "Informe o último salário." };
+    var informado = opts.saldoFundo != null && String(opts.saldoFundo).trim() !== "";
+    if (informado && !(Number(opts.saldoFundo) >= 0)) return { erro: "O saldo do fundo de 3,2% não pode ser negativo." };
+    var r = rescisao(salario, o);
+    if (r.erro) return r;
+    var s = num(salario), adm = data(opts.admissao), sai = data(opts.saida);
+    /* Depósitos de 3,2% só existem a partir da competência 10/2015 (LC 150, art. 34, §7º). */
+    var inicioFundo = new Date(Math.max(adm.getTime(), Date.UTC(2015, 9, 1)));
+    var inicioMes = new Date(Date.UTC(sai.getUTCFullYear(), sai.getUTCMonth(), 1));
+    var inicioAno = new Date(Date.UTC(sai.getUTCFullYear(), 0, 1));
+    var contaMeses = function (ini, fim) { var m = 0; while (somaMeses(ini, m + 1) <= fim) m++; return m; };
+    var meses = inicioFundo < inicioMes ? contaMeses(inicioFundo, inicioMes) : 0;
+    var mesesAnosAnteriores = inicioFundo < inicioAno ? contaMeses(inicioFundo, inicioAno) : 0;
+    var mesesTrab = contaMeses(adm, somaDias(sai, 1));
+    var venc = opts.feriasVencidas === true ? 1 : Math.floor(num(opts.feriasVencidas));
+    var feriasTiradas = Math.max(0, Math.min(r.anos, Math.floor(contaMeses(inicioFundo, inicioMes) / 12)) - venc);
+    /* Estimativa: salário de cada mês + 13ºs de anos anteriores + 1/3 das férias já tiradas, tudo pelo salário atual. */
+    var fatorEstimado = meses + mesesAnosAnteriores / 12 + feriasTiradas / 3;
+    var fundoContrato = informado ? r2(num(opts.saldoFundo)) : r2(0.032 * s * fatorEstimado);
+    var baseVerbas = r.verbas.filter(function (v) { return ["saldo", "aviso", "13", "13_seg"].indexOf(v.cod) >= 0; })
+      .reduce(function (t, v) { return t + v.valor; }, 0);
+    /* Com saldo informado, o 3,2% sobre a 1ª parcela do 13º já está no saldo. */
+    var adiant = r.descontos.filter(function (d) { return d.cod === "adiant13"; }).reduce(function (t, d) { return t + d.valor; }, 0);
+    if (informado) baseVerbas -= adiant;
+    var fundoVerbas = r2(baseVerbas * 0.032);
+    r.descontos.forEach(function (d) { if (d.cod === "aviso_desc") d.detalhe = d.detalhe.replace("CLT art. 487 §2º", "LC 150, art. 23, §4º"); });
+    var fundo = r2(fundoContrato + fundoVerbas);
+    var recebeFundo = motivo === "sem_justa";
+    var seguro = motivo === "sem_justa" && mesesTrab >= 15;
+    return {
+      motivo: motivo, anos: r.anos, diasAviso: r.diasAviso, diasIndenizados: r.diasIndenizados, fimProjetado: r.fimProjetado,
+      avos13: r.avos13, avos13Seguinte: r.avos13Seguinte, avosFerias: r.avosFerias, feriasIntegrais: r.feriasIntegrais,
+      verbas: r.verbas, descontos: r.descontos, proventos: r.proventos, totalDescontos: r.totalDescontos, liquidoVerbas: r.liquidoVerbas,
+      fgtsVerbas: r.fgtsVerbas, mesesFundo: meses, mesesTrabalhados: mesesTrab, fundoEstimado: !informado,
+      fundoContrato: fundoContrato, fundoVerbas: fundoVerbas, fundo: fundo, recebeFundo: recebeFundo,
+      saqueFgts: recebeFundo, seguro: seguro, parcelasSeguro: seguro ? 3 : 0, valorSeguro: seguro ? SALARIO_MINIMO_2026 : 0,
+      total: r2(r.liquidoVerbas + (recebeFundo ? fundo : 0))
+    };
+  }
+
   return {
     INSS_2026: INSS_2026, TETO_INSS: TETO_INSS, IRRF_2026: IRRF_2026,
     DEDUCAO_DEPENDENTE: DEDUCAO_DEPENDENTE, DESCONTO_SIMPLIFICADO: DESCONTO_SIMPLIFICADO,
@@ -609,6 +655,6 @@
     PLR_TABELA: PLR_TABELA, impostoPLR: impostoPLR, plr: plr, SALARIO_MINIMO_2026: SALARIO_MINIMO_2026,
     inssAutonomo: inssAutonomo, horaExtraNoturna: horaExtraNoturna,
     minutos: minutos, lerJornada: lerJornada, horasTrabalhadas: horasTrabalhadas, hhmm: hhmm,
-    custoFuncionario: custoFuncionario, salarioPorHora: salarioPorHora, lerDuracao: lerDuracao, bancoHoras: bancoHoras, avisoPrevio: avisoPrevio, adicionalRisco: adicionalRisco
+    custoFuncionario: custoFuncionario, salarioPorHora: salarioPorHora, lerDuracao: lerDuracao, bancoHoras: bancoHoras, avisoPrevio: avisoPrevio, adicionalRisco: adicionalRisco, rescisaoDomestica: rescisaoDomestica
   };
 });
